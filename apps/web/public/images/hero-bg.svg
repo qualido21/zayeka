@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="glow1" cx="30%" cy="70%" r="45%">
+      <stop offset="0%" stop-color="#C8956C" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#1C1612" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="75%" cy="35%" r="40%">
+      <stop offset="0%" stop-color="#E8A849" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#1C1612" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3D3530"/>
+      <stop offset="45%" stop-color="#1C1612"/>
+      <stop offset="100%" stop-color="#1A1614"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#base)"/>
+  <rect width="1440" height="900" fill="url(#glow1)"/>
+  <rect width="1440" height="900" fill="url(#glow2)"/>
+  <ellipse cx="420" cy="620" rx="280" ry="90" fill="#C8956C" fill-opacity="0.12"/>
+  <ellipse cx="980" cy="480" rx="220" ry="70" fill="#A67548" fill-opacity="0.15"/>
+  <circle cx="260" cy="220" r="4" fill="#F5DFB8" fill-opacity="0.8"/>
+  <circle cx="310" cy="180" r="3" fill="#F5DFB8" fill-opacity="0.6"/>
+  <circle cx="1120" cy="260" r="5" fill="#F5DFB8" fill-opacity="0.7"/>
+  <circle cx="1180" cy="310" r="3" fill="#F5DFB8" fill-opacity="0.5"/>
+  <circle cx="720" cy="140" r="4" fill="#F5DFB8" fill-opacity="0.45"/>
+</svg>

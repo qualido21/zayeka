@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Saffron Table - Voice Assistant</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@100..900&amp;family=Libre+Caslon+Text:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .speaking-dot {
+            animation: pulse 1.4s infinite ease-in-out both;
+        }
+        .speaking-dot:nth-child(1) { animation-delay: -0.32s; }
+        .speaking-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes pulse {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .message-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-container": "#503a00",
+                        "on-tertiary-fixed-variant": "#4f4441",
+                        "on-primary-fixed-variant": "#5c4300",
+                        "background": "#fdf9f0",
+                        "tertiary": "#685c58",
+                        "on-primary-fixed": "#261a00",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "primary-container": "#d4a017",
+                        "on-error-container": "#93000a",
+                        "inverse-primary": "#f6be39",
+                        "primary-fixed-dim": "#f6be39",
+                        "error": "#ba1a1a",
+                        "on-secondary-container": "#536667",
+                        "on-surface-variant": "#4f4634",
+                        "secondary-fixed-dim": "#b6cacb",
+                        "primary-fixed": "#ffdfa0",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-surface": "#1c1c16",
+                        "outline": "#817662",
+                        "on-background": "#1c1c16",
+                        "inverse-on-surface": "#f5f0e7",
+                        "surface-container": "#f2ede4",
+                        "secondary-container": "#cfe4e4",
+                        "error-container": "#ffdad6",
+                        "surface-container-high": "#ece8df",
+                        "secondary-fixed": "#d2e6e7",
+                        "surface": "#fdf9f0",
+                        "surface-container-highest": "#e6e2d9",
+                        "inverse-surface": "#32302a",
+                        "secondary": "#4f6263",
+                        "tertiary-container": "#b4a5a1",
+                        "on-secondary-fixed-variant": "#374a4b",
+                        "on-secondary-fixed": "#0b1e1f",
+                        "surface-container-low": "#f7f3ea",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-container": "#453b38",
+                        "tertiary-fixed": "#f0dfda",
+                        "primary": "#795900",
+                        "surface-dim": "#dedad1",
+                        "surface-bright": "#fdf9f0",
+                        "outline-variant": "#d3c5ae",
+                        "surface-tint": "#795900",
+                        "tertiary-fixed-dim": "#d3c3be",
+                        "on-tertiary-fixed": "#221a17",
+                        "surface-variant": "#e6e2d9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack_md": "16px",
+                        "stack_lg": "32px",
+                        "gutter": "24px",
+                        "margin": "32px",
+                        "max_width": "1200px",
+                        "columns": "12",
+                        "section_padding": "80px",
+                        "stack_sm": "8px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Libre Caslon Text"],
+                        "display-xl": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "display-md": ["Libre Caslon Text"],
+                        "body-md": ["DM Sans"],
+                        "code-reservation": ["Space Mono"],
+                        "label-caps": ["DM Sans"],
+                        "display-md-mobile": ["Libre Caslon Text"],
+                        "body-sm": ["DM Sans"],
+                        "body-lg": ["DM Sans"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                        "display-xl": ["64px", {"lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                        "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "400"}],
+                        "display-md": ["36px", {"lineHeight": "44px", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "code-reservation": ["16px", {"lineHeight": "24px", "fontWeight": "500"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "display-md-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "400"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background min-h-screen flex flex-col font-body-md text-on-surface">
+<!-- Top Navigation Bar -->
+<header class="bg-surface/95 backdrop-blur-xl border-b border-outline-variant/30 docked full-width top-0 sticky z-40">
+<div class="flex justify-between items-center w-full px-margin py-4 max-w-max_width mx-auto">
+<h1 class="font-display-md text-display-md text-primary">Saffron Table</h1>
+<nav class="hidden md:flex items-center gap-stack_lg">
+<a class="font-body-md text-body-md tracking-[0.1em] uppercase text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Menu</a>
+<a class="font-body-md text-body-md tracking-[0.1em] uppercase text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Experience</a>
+<a class="font-body-md text-body-md tracking-[0.1em] uppercase text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Private Dining</a>
+<a class="font-body-md text-body-md tracking-[0.1em] uppercase text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Locations</a>
+</nav>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-lg font-body-md hover:bg-primary-container transition-all active:scale-95">Reserve a Table</button>
+</div>
+</header>
+<!-- Main Content Canvas (Editorial Background) -->
+<main class="flex-grow relative">
+<section class="max-w-max_width mx-auto px-margin py-section_padding">
+<div class="grid grid-cols-12 gap-gutter">
+<div class="col-span-12 md:col-span-8 flex flex-col gap-stack_lg">
+<span class="font-label-caps text-label-caps text-primary uppercase">Modern Hospitality</span>
+<h2 class="font-display-xl text-display-xl max-w-2xl">Refined flavors, intuitively served.</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+                        At Saffron Table, we blend heritage recipes with contemporary techniques to create an immersive dining narrative. Our AI concierge is available to curate your perfect evening.
+                    </p>
+<div class="aspect-[16/9] w-full rounded-xl overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A high-end, minimalist restaurant interior featuring warm ivory walls and dark wood accents. The lighting is soft and cinematic, highlighting a perfectly set marble table with golden cutlery and a single saffron flower in a crystal vase. The atmosphere is sophisticated, serene, and ultra-premium, reflecting an editorial luxury lifestyle." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBY21tK321ahHnxAJqxqgmfYPn_p4cOe4TgoMhTfxn6AB507Og1tvg8KjYdgr_wMrA4KXwHfRaFEukF8jkZs3BU0ocWm7DuJK60QLmxF9wtCskgxj-1crwai5DnYZ7UjwGtkijfAkPpevM0I_GuH5ZkYc-7nF0dvBzsBJAxExyNzvVLXYGYuQ0wJyVsZCMsfE6rUJa8yxRlAgX68FN5he33GlkzDyaRZODPDOX0P0T41PMg-znDfCUNu2TK3G3dZ6Fm2y8EpgtI1w8"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Voice Assistant Widget (Predicted SideNavBar Shell) -->
+<aside class="hidden md:flex flex-col z-50 fixed right-8 bottom-8 w-[400px] h-[620px] rounded-xl overflow-hidden bg-surface-container-highest border border-outline-variant shadow-md">
+<!-- Espresso Header with Speaking Indicator -->
+<div class="bg-inverse-surface p-6 flex justify-between items-center">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-display-md text-[24px] text-surface-bright leading-none">Concierge</span>
+<!-- Speaking Indicator -->
+<div class="flex gap-1 items-center ml-2">
+<div class="w-1.5 h-1.5 rounded-full bg-surface-bright/80 speaking-dot"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-surface-bright/80 speaking-dot"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-surface-bright/80 speaking-dot"></div>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-surface-variant/70">AI Voice Reservation</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">mic_external_on</span>
+</div>
+</div>
+<!-- Conversation Body -->
+<div class="flex-grow p-6 flex flex-col gap-stack_md overflow-y-auto bg-surface-container-lowest">
+<!-- Turn 1: User -->
+<div class="flex flex-col items-end gap-1 message-fade-in">
+<div class="bg-inverse-surface text-surface-bright px-4 py-3 rounded-t-xl rounded-bl-xl max-w-[85%]">
+<p class="font-body-md text-body-md">I'd like to book a table for a anniversary dinner next month.</p>
+</div>
+<span class="font-body-sm text-body-sm text-outline">7:12 PM</span>
+</div>
+<!-- Turn 1: Agent -->
+<div class="flex flex-col items-start gap-1 message-fade-in" style="animation-delay: 0.2s;">
+<div class="bg-surface-container-high border border-outline-variant/30 text-on-surface px-4 py-3 rounded-t-xl rounded-br-xl max-w-[85%]">
+<p class="font-body-md text-body-md">Happy anniversary! I'd be delighted to help. Do you have a specific date in mind, or shall I check our most exclusive tables for late May?</p>
+</div>
+<span class="font-body-sm text-body-sm text-outline">7:12 PM</span>
+</div>
+<!-- Turn 2: User -->
+<div class="flex flex-col items-end gap-1 message-fade-in" style="animation-delay: 0.4s;">
+<div class="bg-inverse-surface text-surface-bright px-4 py-3 rounded-t-xl rounded-bl-xl max-w-[85%]">
+<p class="font-body-md text-body-md">Friday the 30th would be perfect. Somewhere quiet if possible.</p>
+</div>
+<span class="font-body-sm text-body-sm text-outline">7:13 PM</span>
+</div>
+<!-- Turn 2: Agent (SPEAKING STATE) -->
+<div class="flex flex-col items-start gap-1 message-fade-in" style="animation-delay: 0.6s;">
+<div class="bg-primary-container/10 border border-primary/20 text-on-surface px-4 py-3 rounded-t-xl rounded-br-xl max-w-[85%]">
+<p class="font-body-md text-body-md">I have Friday, May 30th at 8:00 PM IST available for your Special Occasion. Shall I confirm?</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-body-sm text-body-sm text-outline">7:13 PM</span>
+<span class="font-label-caps text-[10px] text-primary px-1.5 py-0.5 bg-primary/10 rounded">Live Assistant</span>
+</div>
+</div>
+</div>
+<!-- Footer Interaction -->
+<div class="p-6 bg-surface-container-low border-t border-outline-variant/30 flex flex-col gap-4">
+<!-- Navigation Tabs (Predicted) -->
+<div class="flex justify-between items-center">
+<button class="flex flex-col items-center gap-1 group">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">restaurant_menu</span>
+<span class="font-label-caps text-[10px] text-outline">Menu</span>
+</button>
+<button class="flex flex-col items-center gap-1 group">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">event_available</span>
+<span class="font-label-caps text-[10px] text-outline">Bookings</span>
+</button>
+<button class="flex flex-col items-center gap-1 group">
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">auto_awesome</span>
+<span class="font-label-caps text-[10px] text-outline">Offers</span>
+</button>
+<button class="flex flex-col items-center gap-1 bg-primary-container/20 px-3 py-1 rounded-full">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">mic</span>
+<span class="font-label-caps text-[10px] text-primary">Active</span>
+</button>
+</div>
+<!-- Main CTA (Disabled State) -->
+<button class="w-full bg-outline-variant/30 text-outline cursor-not-allowed py-4 rounded-xl flex items-center justify-center gap-3 transition-all duration-300" disabled="">
+<span class="material-symbols-outlined text-xl">block</span>
+<span class="font-body-md font-bold tracking-wider uppercase">Listening Paused</span>
+</button>
+</div>
+</aside>
+</main>
+<!-- Footer -->
+<footer class="bg-inverse-surface border-t border-outline/10">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter px-margin py-section_padding max-w-max_width mx-auto">
+<div class="col-span-1 md:col-span-1 flex flex-col gap-4">
+<h3 class="font-display-md text-display-md text-surface-bright">Saffron Table</h3>
+<p class="font-body-sm text-surface-variant/80">Curating the finest spice-driven culinary journeys in a space designed for connection.</p>
+</div>
+<div class="flex flex-col gap-4">
+<span class="font-label-caps text-surface-bright">Hours</span>
+<p class="font-body-sm text-surface-variant/80">Dinner: Tue - Sun<br/>6:00 PM - 11:30 PM</p>
+</div>
+<div class="flex flex-col gap-4">
+<span class="font-label-caps text-surface-bright">Location</span>
+<p class="font-body-sm text-surface-variant/80">12 Artisan Lane<br/>Mumbai, MH 400001</p>
+</div>
+<div class="flex flex-col gap-4">
+<span class="font-label-caps text-surface-bright">Links</span>
+<nav class="flex flex-col gap-2">
+<a class="font-body-sm text-surface-variant/80 hover:text-surface-bright transition-colors" href="#">Private Events</a>
+<a class="font-body-sm text-surface-variant/80 hover:text-surface-bright transition-colors" href="#">Gift Cards</a>
+<a class="font-body-sm text-surface-variant/80 hover:text-surface-bright transition-colors" href="#">Privacy Policy</a>
+</nav>
+</div>
+</div>
+<div class="border-t border-outline/10 py-6 text-center">
+<span class="font-body-sm text-surface-variant/50 text-xs">© 2024 Saffron Table. All Rights Reserved.</span>
+</div>
+</footer>
+<script>
+        // Micro-interaction: Mimic the agent's thought process or "speaking" state through the FAB
+        const micIcon = document.querySelector('.material-symbols-outlined');
+        
+        // Simulating the dynamic nature of the assistant UI
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("Saffron Table Concierge initialized in speaking state.");
+        });
+    </script>
+</body></html>

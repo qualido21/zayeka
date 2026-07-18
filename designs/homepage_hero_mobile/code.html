@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Saffron Table - Voice Reservations</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;700&amp;family=Cormorant+Garamond:wght@600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .hero-overlay {
+            background: linear-gradient(180deg, rgba(50, 48, 42, 0.4) 0%, rgba(50, 48, 42, 0.8) 100%);
+        }
+        .safe-area-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 24px);
+        }
+        /* Custom font for the specific headline requested */
+        .font-cormorant {
+            font-family: 'Cormorant Garamond', serif;
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-container": "#503a00",
+                    "on-tertiary-fixed-variant": "#4f4441",
+                    "on-primary-fixed-variant": "#5c4300",
+                    "background": "#fdf9f0",
+                    "tertiary": "#685c58",
+                    "on-primary-fixed": "#261a00",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "primary-container": "#d4a017",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#f6be39",
+                    "primary-fixed-dim": "#f6be39",
+                    "error": "#ba1a1a",
+                    "on-secondary-container": "#536667",
+                    "on-surface-variant": "#4f4634",
+                    "secondary-fixed-dim": "#b6cacb",
+                    "primary-fixed": "#ffdfa0",
+                    "on-primary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "on-surface": "#1c1c16",
+                    "outline": "#817662",
+                    "on-background": "#1c1c16",
+                    "inverse-on-surface": "#f5f0e7",
+                    "surface-container": "#f2ede4",
+                    "secondary-container": "#cfe4e4",
+                    "error-container": "#ffdad6",
+                    "surface-container-high": "#ece8df",
+                    "secondary-fixed": "#d2e6e7",
+                    "surface": "#fdf9f0",
+                    "surface-container-highest": "#e6e2d9",
+                    "inverse-surface": "#32302a",
+                    "secondary": "#4f6263",
+                    "tertiary-container": "#b4a5a1",
+                    "on-secondary-fixed-variant": "#374a4b",
+                    "on-secondary-fixed": "#0b1e1f",
+                    "surface-container-low": "#f7f3ea",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-container": "#453b38",
+                    "tertiary-fixed": "#f0dfda",
+                    "primary": "#795900",
+                    "surface-dim": "#dedad1",
+                    "surface-bright": "#fdf9f0",
+                    "outline-variant": "#d3c5ae",
+                    "surface-tint": "#795900",
+                    "tertiary-fixed-dim": "#d3c3be",
+                    "on-tertiary-fixed": "#221a17",
+                    "surface-variant": "#e6e2d9"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack_md": "16px",
+                    "stack_lg": "32px",
+                    "gutter": "24px",
+                    "margin": "32px",
+                    "max_width": "1200px",
+                    "columns": "12",
+                    "section_padding": "80px",
+                    "stack_sm": "8px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Libre Caslon Text"],
+                    "display-xl": ["Libre Caslon Text"],
+                    "headline-sm": ["Libre Caslon Text"],
+                    "display-md": ["Libre Caslon Text"],
+                    "body-md": ["DM Sans"],
+                    "code-reservation": ["Space Mono"],
+                    "label-caps": ["DM Sans"],
+                    "display-md-mobile": ["Libre Caslon Text"],
+                    "body-sm": ["DM Sans"],
+                    "body-lg": ["DM Sans"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col items-center">
+<!-- Mobile Frame (390px width) -->
+<main class="w-[390px] bg-background min-h-screen relative shadow-2xl flex flex-col overflow-hidden">
+<!-- TopAppBar Navigation (From Shared Components Logic) -->
+<header class="sticky top-0 z-50 bg-surface/95 backdrop-blur-xl border-b border-outline-variant/30 flex justify-between items-center px-6 py-4 w-full">
+<button aria-label="Menu" class="w-11 h-11 flex items-center justify-start text-on-surface">
+<span class="material-symbols-outlined text-[28px]">menu</span>
+</button>
+<h1 class="font-display-md-mobile text-display-md-mobile text-primary tracking-tight">
+                Saffron Table
+            </h1>
+<div class="w-11 h-11 flex items-center justify-end text-on-surface">
+<span class="material-symbols-outlined text-[24px]">account_circle</span>
+</div>
+</header>
+<!-- Hero Section -->
+<section class="relative h-[560px] w-full flex items-end">
+<!-- Hero Image with Prompt -->
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="A luxurious, high-end Indian dining room at dusk, featuring warm amber lighting and intricate architectural details. The atmosphere is intimate and sophisticated, with plush velvet seating in deep teal and gold-accented tables set with fine ivory china. Soft shadows dance across the warm parchment walls, creating a premium and unhurried hospitality mood that feels both traditional and modern corporate." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAj65uWBBjF4TvQnANPmcYg_YHofvdC5d4KPvSs5tF9_SlcZXQw3NzAP-7-mhnhU3sOob0q76qrXN51ly2YS__DRXc2WroJDqF7zWpwCunvdYARVwjmSPrq2DFeN0pQkbGcFI_o_yoVf3q3GwDUssFXw5hxdFzshRUsn3TcKkLyroZMb8QKSwRrVvWW31_-6SGlM0JoqjzsOiTObtk9R7BxvArVgDrlT_PJTZzWZlZp3WAyXHzd-P4bWVuUhzdg8koKxI_RflzKv_g"/>
+<div class="absolute inset-0 hero-overlay"></div>
+</div>
+<!-- Content Over Image -->
+<div class="relative z-10 w-full px-8 pb-16 flex flex-col items-start gap-4">
+<h2 class="font-cormorant text-[36px] leading-[44px] text-surface-bright">
+                    Reserve in 60 seconds
+                </h2>
+<p class="font-body-md text-body-md text-surface-variant max-w-[280px]">
+                    Speak to book. No account. No phone number.
+                </p>
+</div>
+</section>
+<!-- Below the Fold Context -->
+<section class="bg-surface px-8 py-12 flex flex-col gap-8">
+<div class="flex flex-col gap-2">
+<span class="font-label-caps text-label-caps text-primary uppercase tracking-[0.15em]">The Experience</span>
+<h3 class="font-display-md-mobile text-display-md-mobile text-on-surface">AI-Powered Hospitality</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                    Our concierge assistant understands natural conversation. Simply state your party size and preferred time to secure your table instantly.
+                </p>
+</div>
+<!-- Bento Card Concept -->
+<div class="grid grid-cols-2 gap-4">
+<div class="p-6 bg-surface-container-low border border-outline-variant rounded-xl flex flex-col gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="restaurant">restaurant</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Menu</span>
+</div>
+<div class="p-6 bg-surface-container-low border border-outline-variant rounded-xl flex flex-col gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="explore">explore</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Location</span>
+</div>
+</div>
+</section>
+<!-- Footer (Hidden visual content, padding for flow) -->
+<div class="h-32 w-full bg-surface"></div>
+<!-- Sticky Interaction Area -->
+<div class="fixed bottom-0 w-[390px] z-50 pointer-events-none">
+<div class="bg-gradient-to-t from-background via-background/90 to-transparent pt-12 pb-6 px-6 flex flex-col gap-4 items-center pointer-events-auto">
+<!-- Primary CTA -->
+<button class="w-full h-14 bg-primary-container text-on-primary-container font-body-md font-bold rounded-lg flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform duration-200">
+<span class="material-symbols-outlined" data-icon="mic" style="font-variation-settings: 'FILL' 1;">mic</span>
+                    Reserve by Voice
+                </button>
+<!-- Voice FAB & iOS Padding Container -->
+<div class="w-full flex justify-end items-center safe-area-bottom mt-2">
+<button aria-label="Start Voice Reservation" class="w-[52px] h-[52px] bg-primary rounded-full flex items-center justify-center text-on-primary shadow-xl active:scale-110 transition-all duration-300">
+<span class="material-symbols-outlined text-[28px]" data-icon="mic" style="font-variation-settings: 'FILL' 1;">mic</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Micro-interaction Script -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const fab = document.querySelector('.bg-primary.rounded-full');
+            const primaryCta = document.querySelector('.bg-primary-container');
+            
+            // Subtle pulse for the FAB
+            setInterval(() => {
+                fab.classList.add('scale-105');
+                setTimeout(() => fab.classList.remove('scale-105'), 400);
+            }, 3000);
+
+            // Interaction log for prototype
+            primaryCta.addEventListener('click', () => {
+                console.log('Voice Reservation Started');
+                // Potential expansion logic for a real UI
+            });
+        });
+    </script>
+</body></html>

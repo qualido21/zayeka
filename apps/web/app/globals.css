@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+:root {
+  /* Core */
+  --color-warm-ivory: #faf7f2;
+  --color-espresso: #1c1612;
+  --color-parchment: #f3ede4;
+  --color-pure-linen: #ffffff;
+
+  /* Accent */
+  --color-saffron-gold: #c8956c;
+  --color-saffron-deep: #a67548;
+  --color-teal-smoke: #2d4a47;
+  --color-teal-mist: #3d635f;
+
+  /* Voice & status */
+  --color-amber-pulse: #e8a849;
+  --color-amber-soft: #f5dfb8;
+  --color-sage-confirm: #5c7a65;
+  --color-sage-light: #e8f0ea;
+  --color-muted-rose: #b85c5c;
+  --color-rose-light: #f9eded;
+
+  /* Text */
+  --color-charcoal-ink: #1a1614;
+  --color-warm-gray: #6b6560;
+  --color-mist-white: #f5f0eb;
+  --color-soft-white: #c9c2ba;
+
+  /* Border */
+  --color-sand-line: #e8e2d9;
+  --color-smoke-line: #3d3530;
+
+  /* Reservation code display */
+  --color-code-gold: #b8864a;
+  --color-code-background: #fbf6ee;
+
+  /* Typography */
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Shadow */
+  --shadow-card: 0 4px 24px rgba(28, 22, 18, 0.06);
+  --shadow-widget: 0 8px 40px rgba(28, 22, 18, 0.12);
+  --shadow-confirm: 0 8px 32px rgba(92, 122, 101, 0.15);
+}
+
+@theme inline {
+  --color-warm-ivory: var(--color-warm-ivory);
+  --color-espresso: var(--color-espresso);
+  --color-parchment: var(--color-parchment);
+  --color-pure-linen: var(--color-pure-linen);
+  --color-saffron-gold: var(--color-saffron-gold);
+  --color-saffron-deep: var(--color-saffron-deep);
+  --color-teal-smoke: var(--color-teal-smoke);
+  --color-teal-mist: var(--color-teal-mist);
+  --color-amber-pulse: var(--color-amber-pulse);
+  --color-amber-soft: var(--color-amber-soft);
+  --color-sage-confirm: var(--color-sage-confirm);
+  --color-sage-light: var(--color-sage-light);
+  --color-muted-rose: var(--color-muted-rose);
+  --color-rose-light: var(--color-rose-light);
+  --color-charcoal-ink: var(--color-charcoal-ink);
+  --color-warm-gray: var(--color-warm-gray);
+  --color-mist-white: var(--color-mist-white);
+  --color-soft-white: var(--color-soft-white);
+  --color-sand-line: var(--color-sand-line);
+  --color-smoke-line: var(--color-smoke-line);
+  --color-code-gold: var(--color-code-gold);
+  --color-code-background: var(--color-code-background);
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-pill: var(--radius-pill);
+  --shadow-card: var(--shadow-card);
+  --shadow-widget: var(--shadow-widget);
+  --shadow-confirm: var(--shadow-confirm);
+}
+
+body {
+  background: var(--color-warm-ivory);
+  color: var(--color-charcoal-ink);
+  font-family: var(--font-body);
+}
+
+@keyframes voice-waveform {
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 24px;
+  }
+}
+
+.voice-waveform-bar {
+  height: 4px;
+  animation: voice-waveform 0.9s ease-in-out infinite;
+}
+
+@keyframes speaking-pulse {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.speaking-dot {
+  animation: speaking-pulse 1.4s infinite ease-in-out both;
+}
+
+/* Accessibility (DESIGN.md §2): visible keyboard focus rings — Saffron Gold on light surfaces,
+   Amber Pulse inside dark (Espresso) surfaces. :focus-visible keeps mouse clicks ring-free. */
+:focus-visible {
+  outline: 2px solid var(--color-saffron-gold);
+  outline-offset: 2px;
+}
+
+.bg-espresso :focus-visible {
+  outline-color: var(--color-amber-pulse);
+}

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@500&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Custom scrollbar for mobile horizontal chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .cormorant {
+      font-family: 'Cormorant Garamond', serif;
+    }
+  </style>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+                  "on-primary-container": "#503a00",
+                  "on-tertiary-fixed-variant": "#4f4441",
+                  "on-primary-fixed-variant": "#5c4300",
+                  "background": "#fdf9f0",
+                  "tertiary": "#685c58",
+                  "on-primary-fixed": "#261a00",
+                  "surface-container-lowest": "#ffffff",
+                  "on-secondary": "#ffffff",
+                  "primary-container": "#d4a017",
+                  "on-error-container": "#93000a",
+                  "inverse-primary": "#f6be39",
+                  "primary-fixed-dim": "#f6be39",
+                  "error": "#ba1a1a",
+                  "on-secondary-container": "#536667",
+                  "on-surface-variant": "#4f4634",
+                  "secondary-fixed-dim": "#b6cacb",
+                  "primary-fixed": "#ffdfa0",
+                  "on-primary": "#ffffff",
+                  "on-error": "#ffffff",
+                  "on-surface": "#1c1c16",
+                  "outline": "#817662",
+                  "on-background": "#1c1c16",
+                  "inverse-on-surface": "#f5f0e7",
+                  "surface-container": "#f2ede4",
+                  "secondary-container": "#cfe4e4",
+                  "error-container": "#ffdad6",
+                  "surface-container-high": "#ece8df",
+                  "secondary-fixed": "#d2e6e7",
+                  "surface": "#fdf9f0",
+                  "surface-container-highest": "#e6e2d9",
+                  "inverse-surface": "#32302a",
+                  "secondary": "#4f6263",
+                  "tertiary-container": "#b4a5a1",
+                  "on-secondary-fixed-variant": "#374a4b",
+                  "on-secondary-fixed": "#0b1e1f",
+                  "surface-container-low": "#f7f3ea",
+                  "on-tertiary": "#ffffff",
+                  "on-tertiary-container": "#453b38",
+                  "tertiary-fixed": "#f0dfda",
+                  "primary": "#795900",
+                  "surface-dim": "#dedad1",
+                  "surface-bright": "#fdf9f0",
+                  "outline-variant": "#d3c5ae",
+                  "surface-tint": "#795900",
+                  "tertiary-fixed-dim": "#d3c3be",
+                  "on-tertiary-fixed": "#221a17",
+                  "surface-variant": "#e6e2d9"
+          },
+          "borderRadius": {
+                  "DEFAULT": "0.25rem",
+                  "lg": "0.5rem",
+                  "xl": "0.75rem",
+                  "full": "9999px"
+          },
+          "spacing": {
+                  "stack_md": "16px",
+                  "stack_lg": "32px",
+                  "gutter": "24px",
+                  "margin": "32px",
+                  "max_width": "1200px",
+                  "columns": "12",
+                  "section_padding": "80px",
+                  "stack_sm": "8px"
+          },
+          "fontFamily": {
+                  "display-lg": ["Libre Caslon Text"],
+                  "display-xl": ["Libre Caslon Text"],
+                  "headline-sm": ["Libre Caslon Text"],
+                  "display-md": ["Libre Caslon Text"],
+                  "body-md": ["DM Sans"],
+                  "code-reservation": ["Space Mono"],
+                  "label-caps": ["DM Sans"],
+                  "display-md-mobile": ["Libre Caslon Text"],
+                  "body-sm": ["DM Sans"],
+                  "body-lg": ["DM Sans"]
+          },
+          "fontSize": {
+                  "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                  "display-xl": ["64px", {"lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                  "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "400"}],
+                  "display-md": ["36px", {"lineHeight": "44px", "fontWeight": "400"}],
+                  "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                  "code-reservation": ["16px", {"lineHeight": "24px", "fontWeight": "500"}],
+                  "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                  "display-md-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "400"}],
+                  "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                  "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+          }
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background text-on-surface font-body-md">
+<!-- Top Navigation (Immutable from JSON) -->
+<nav class="bg-surface/95 dark:bg-surface/95 backdrop-blur-xl border-b border-outline-variant/30 dark:border-outline/30 sticky top-0 z-40 transition-all">
+<div class="flex justify-between items-center w-full px-margin py-4 max-w-max_width mx-auto">
+<div class="font-display-md text-display-md text-primary">Saffron Table</div>
+<div class="hidden md:flex gap-8 items-center font-body-md text-body-md tracking-[0.1em] uppercase">
+<a class="text-on-surface hover:text-primary transition-colors" href="#">Menu</a>
+<a class="text-on-surface hover:text-primary transition-colors" href="#">Experience</a>
+<a class="text-on-surface hover:text-primary transition-colors" href="#">Private Dining</a>
+<a class="text-on-surface hover:text-primary transition-colors" href="#">Locations</a>
+</div>
+<button class="bg-primary text-on-primary px-6 py-3 rounded-lg font-label-caps hover:bg-primary-container transition-all active:scale-95">
+        Reserve a Table
+      </button>
+</div>
+</nav>
+<main>
+<!-- Occasion Selection Section -->
+<section class="w-full bg-surface-container-low py-section_padding">
+<div class="max-w-max_width mx-auto px-margin">
+<!-- Section Header -->
+<div class="text-center mb-12">
+<h2 class="cormorant text-4xl md:text-5xl lg:text-6xl text-on-surface font-medium italic mb-4">
+            Every visit is an occasion
+          </h2>
+<div class="w-24 h-[1px] bg-primary/40 mx-auto"></div>
+</div>
+<!-- Occasion Cards Container -->
+<div class="flex md:grid md:grid-cols-5 gap-6 overflow-x-auto no-scrollbar pb-6 md:pb-0 snap-x snap-mandatory" id="occasion-container">
+<!-- Card 1: Standard Dining -->
+<div class="occasion-card group flex-shrink-0 w-[280px] md:w-full snap-center cursor-pointer p-6 bg-surface-container-lowest border border-outline-variant rounded-xl transition-all duration-300 hover:border-primary/50" data-occasion="standard">
+<div class="mb-4">
+<span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform block text-3xl">restaurant</span>
+</div>
+<h3 class="font-label-caps text-on-surface mb-2 tracking-widest uppercase">Standard Dining</h3>
+<p class="font-body-sm text-on-surface-variant leading-relaxed">Elegant table service for intimate pairs or small groups.</p>
+</div>
+<!-- Card 2: Large Group 6+ -->
+<div class="occasion-card group flex-shrink-0 w-[280px] md:w-full snap-center cursor-pointer p-6 bg-surface-container-lowest border border-outline-variant rounded-xl transition-all duration-300 hover:border-primary/50" data-occasion="group">
+<div class="mb-4">
+<span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform block text-3xl">groups</span>
+</div>
+<h3 class="font-label-caps text-on-surface mb-2 tracking-widest uppercase">Large Group 6+</h3>
+<p class="font-body-sm text-on-surface-variant leading-relaxed">Spacious arrangements designed for celebrations and gatherings.</p>
+</div>
+<!-- Card 3: Outdoor/Patio -->
+<div class="occasion-card group flex-shrink-0 w-[280px] md:w-full snap-center cursor-pointer p-6 bg-surface-container-lowest border border-outline-variant rounded-xl transition-all duration-300 hover:border-primary/50" data-occasion="outdoor">
+<div class="mb-4">
+<span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform block text-3xl">deck</span>
+</div>
+<h3 class="font-label-caps text-on-surface mb-2 tracking-widest uppercase">Outdoor/Patio</h3>
+<p class="font-body-sm text-on-surface-variant leading-relaxed">Al fresco dining amidst our seasonal gardens and terrace.</p>
+</div>
+<!-- Card 4: Special Occasion -->
+<div class="occasion-card group flex-shrink-0 w-[280px] md:w-full snap-center cursor-pointer p-6 bg-surface-container-lowest border border-outline-variant rounded-xl transition-all duration-300 hover:border-primary/50" data-occasion="special">
+<div class="mb-4">
+<span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform block text-3xl">celebration</span>
+</div>
+<h3 class="font-label-caps text-on-surface mb-2 tracking-widest uppercase">Special Occasion</h3>
+<p class="font-body-sm text-on-surface-variant leading-relaxed">Priority seating and bespoke touches for life's milestones.</p>
+</div>
+<!-- Card 5: Bar/Lounge -->
+<div class="occasion-card group flex-shrink-0 w-[280px] md:w-full snap-center cursor-pointer p-6 bg-surface-container-lowest border border-outline-variant rounded-xl transition-all duration-300 hover:border-primary/50" data-occasion="bar">
+<div class="mb-4">
+<span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform block text-3xl">local_bar</span>
+</div>
+<h3 class="font-label-caps text-on-surface mb-2 tracking-widest uppercase">Bar/Lounge</h3>
+<p class="font-body-sm text-on-surface-variant leading-relaxed">High-top seating and artisanal cocktails in a vibrant space.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Visual Anchor Section -->
+<section class="max-w-max_width mx-auto px-margin py-section_padding">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+<div>
+<h3 class="font-display-lg text-display-lg text-on-surface mb-6">Culinary Artistry Meets Thoughtful Service</h3>
+<p class="font-body-lg text-on-surface-variant mb-8 leading-relaxed">
+            At Saffron Table, we believe every meal should be a narrative. Whether it’s a quick lounge bite or a milestone celebration, our environments are curated to enhance every flavor and every conversation.
+          </p>
+<div class="flex gap-4">
+<button class="bg-primary text-on-primary px-8 py-4 rounded-lg font-label-caps hover:bg-primary-container transition-all">
+              Explore Our Story
+            </button>
+</div>
+</div>
+<div class="relative h-[500px] overflow-hidden rounded-xl">
+<img alt="Gourmet Dining Experience" class="w-full h-full object-cover" data-alt="A high-end modern dining room captured with soft golden hour lighting pouring through tall windows. The tables are elegantly set with white linens, crystal glassware, and minimalist ceramic plates. The aesthetic is sophisticated luxury, featuring a palette of warm ivories, gold accents, and deep espresso wood. The atmosphere is calm, spacious, and inviting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbRy2te42SwGDyQ18OKltxm4fXTQnzdf2aPBZgOFsbznu0KJLhPhYLS7qFNUs2XM_3Wvzs_BrxS-xPcnc7ymhaaDcxTtkQ5o19B2MvdgOTarQo2fHa_G-bYreMcoYQJl15H20n-Wj-cml7G6-UjRLoMPGDOHVzqL5qCmje0kjFSiZMMQDKNvRNr0VAn58VxYyMso104X1e2Pc1vweuddpmo7gRBeVlA-RsvydhExXu6cpfQhZM4K375YN2I281dqUq7Cp4Y1qP6ZU"/>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer (Immutable from JSON) -->
+<footer class="bg-inverse-surface dark:bg-surface-container-lowest py-section_padding">
+<div class="max-w-max_width mx-auto px-margin">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-gutter mb-12">
+<div class="col-span-2 md:col-span-1">
+<div class="font-display-md text-display-md text-surface-bright mb-4">Saffron Table</div>
+</div>
+<div>
+<h4 class="font-label-caps text-surface-variant/80 mb-4 uppercase">Experience</h4>
+<ul class="space-y-2 font-body-sm text-surface-variant/80">
+<li><a class="hover:text-surface-bright transition-colors" href="#">Brand</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Menu</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Sustainability</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-caps text-surface-variant/80 mb-4 uppercase">Details</h4>
+<ul class="space-y-2 font-body-sm text-surface-variant/80">
+<li><a class="hover:text-surface-bright transition-colors" href="#">Hours</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Location</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Careers</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-caps text-surface-variant/80 mb-4 uppercase">Legal</h4>
+<ul class="space-y-2 font-body-sm text-surface-variant/80">
+<li><a class="hover:text-surface-bright transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Terms of Service</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-8 border-t border-surface-variant/20 flex flex-col md:flex-row justify-between items-center gap-4">
+<p class="font-body-sm text-surface-variant/80">© 2024 Saffron Table. All Rights Reserved.</p>
+<div class="flex gap-6">
+<span class="material-symbols-outlined text-surface-variant/80 hover:text-surface-bright cursor-pointer">public</span>
+<span class="material-symbols-outlined text-surface-variant/80 hover:text-surface-bright cursor-pointer">chat</span>
+</div>
+</div>
+</div>
+</footer>
+<!-- Side Navigation / Voice Assistant (Immutable from JSON) -->
+<div class="hidden md:flex flex-col z-50 fixed right-8 bottom-8 w-[400px] h-[560px] rounded-xl overflow-hidden bg-surface-container-highest dark:bg-inverse-surface border border-outline-variant dark:border-outline shadow-md translate-y-full transition-transform duration-500 ease-in-out" id="voice-assistant">
+<div class="p-6 bg-inverse-surface text-surface-bright flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary">mic</span>
+</div>
+<div>
+<div class="font-label-caps text-xs opacity-70">Saffron Table Assistant</div>
+<div class="font-headline-sm text-lg">Concierge</div>
+</div>
+</div>
+<button class="hover:bg-white/10 p-2 rounded-full transition-colors" onclick="toggleVoice()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="flex-grow p-6 overflow-y-auto space-y-6">
+<div class="flex flex-col gap-4">
+<div class="p-4 bg-surface-container-lowest rounded-lg border border-outline-variant self-start max-w-[80%]">
+<p class="font-body-md text-on-surface">Hello! I'm your Saffron Concierge. How can I assist you with your booking today?</p>
+</div>
+<div class="p-4 bg-primary-container text-on-primary-container rounded-lg self-end max-w-[80%]">
+<p class="font-body-md">I'd like to book a table for 4 for next Friday.</p>
+</div>
+</div>
+<nav class="grid grid-cols-2 gap-4 mt-8">
+<div class="p-4 bg-primary-container text-on-primary-container rounded-lg flex flex-col items-center justify-center gap-2 cursor-pointer active:scale-105 transition-all">
+<span class="material-symbols-outlined">mic</span>
+<span class="font-label-caps text-[10px]">Voice Assistant</span>
+</div>
+<div class="p-4 text-on-surface-variant hover:bg-surface-container-high rounded-lg flex flex-col items-center justify-center gap-2 cursor-pointer transition-all">
+<span class="material-symbols-outlined">event_available</span>
+<span class="font-label-caps text-[10px]">My Bookings</span>
+</div>
+<div class="p-4 text-on-surface-variant hover:bg-surface-container-high rounded-lg flex flex-col items-center justify-center gap-2 cursor-pointer transition-all">
+<span class="material-symbols-outlined">restaurant_menu</span>
+<span class="font-label-caps text-[10px]">Menu Explorer</span>
+</div>
+<div class="p-4 text-on-surface-variant hover:bg-surface-container-high rounded-lg flex flex-col items-center justify-center gap-2 cursor-pointer transition-all">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span class="font-label-caps text-[10px]">Special Offers</span>
+</div>
+</nav>
+</div>
+<div class="p-6 border-t border-outline-variant bg-surface-container-lowest">
+<button class="w-full bg-primary text-on-primary py-4 rounded-lg font-label-caps flex items-center justify-center gap-2 hover:bg-primary-container transition-all">
+<span class="material-symbols-outlined">graphic_eq</span>
+        Start Talking
+      </button>
+</div>
+</div>
+<!-- FAB to trigger voice assistant -->
+<button class="fixed right-8 bottom-8 w-16 h-16 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center z-40 hover:scale-110 active:scale-95 transition-all" id="voice-fab" onclick="toggleVoice()">
+<span class="material-symbols-outlined text-3xl">mic</span>
+</button>
+<script>
+    // Occasion Card Selection Logic
+    const cards = document.querySelectorAll('.occasion-card');
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        // Reset all cards
+        cards.forEach(c => {
+          c.classList.remove('border-primary', 'bg-primary/15', 'shadow-sm');
+          c.classList.add('border-outline-variant', 'bg-surface-container-lowest');
+          c.querySelector('h3').classList.remove('text-primary');
+        });
+
+        // Activate selected card
+        card.classList.remove('border-outline-variant', 'bg-surface-container-lowest');
+        card.classList.add('border-primary', 'bg-primary/15', 'shadow-sm');
+        card.querySelector('h3').classList.add('text-primary');
+      });
+    });
+
+    // Toggle Voice Assistant Panel
+    let voiceOpen = false;
+    const voicePanel = document.getElementById('voice-assistant');
+    const voiceFab = document.getElementById('voice-fab');
+
+    function toggleVoice() {
+      voiceOpen = !voiceOpen;
+      if (voiceOpen) {
+        voicePanel.classList.remove('hidden');
+        setTimeout(() => {
+          voicePanel.classList.remove('translate-y-full');
+        }, 10);
+        voiceFab.classList.add('opacity-0', 'pointer-events-none');
+      } else {
+        voicePanel.classList.add('translate-y-full');
+        setTimeout(() => {
+          voicePanel.classList.add('hidden');
+          voiceFab.classList.remove('opacity-0', 'pointer-events-none');
+        }, 500);
+      }
+    }
+
+    // Initialize with first selection
+    document.querySelector('[data-occasion="standard"]').click();
+  </script>
+</body></html>

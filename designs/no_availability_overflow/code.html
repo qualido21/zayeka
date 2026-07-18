@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&amp;family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-container": "#503a00",
+                    "on-tertiary-fixed-variant": "#4f4441",
+                    "on-primary-fixed-variant": "#5c4300",
+                    "background": "#fdf9f0",
+                    "tertiary": "#685c58",
+                    "on-primary-fixed": "#261a00",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "primary-container": "#d4a017",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#f6be39",
+                    "primary-fixed-dim": "#f6be39",
+                    "error": "#ba1a1a",
+                    "on-secondary-container": "#536667",
+                    "on-surface-variant": "#4f4634",
+                    "secondary-fixed-dim": "#b6cacb",
+                    "primary-fixed": "#ffdfa0",
+                    "on-primary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "on-surface": "#1c1c16",
+                    "outline": "#817662",
+                    "on-background": "#1c1c16",
+                    "inverse-on-surface": "#f5f0e7",
+                    "surface-container": "#f2ede4",
+                    "secondary-container": "#cfe4e4",
+                    "error-container": "#ffdad6",
+                    "surface-container-high": "#ece8df",
+                    "secondary-fixed": "#d2e6e7",
+                    "surface": "#fdf9f0",
+                    "surface-container-highest": "#e6e2d9",
+                    "inverse-surface": "#32302a",
+                    "secondary": "#4f6263",
+                    "tertiary-container": "#b4a5a1",
+                    "on-secondary-fixed-variant": "#374a4b",
+                    "on-secondary-fixed": "#0b1e1f",
+                    "surface-container-low": "#f7f3ea",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-container": "#453b38",
+                    "tertiary-fixed": "#f0dfda",
+                    "primary": "#795900",
+                    "surface-dim": "#dedad1",
+                    "surface-bright": "#fdf9f0",
+                    "outline-variant": "#d3c5ae",
+                    "surface-tint": "#795900",
+                    "tertiary-fixed-dim": "#d3c3be",
+                    "on-tertiary-fixed": "#221a17",
+                    "surface-variant": "#e6e2d9"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack_md": "16px",
+                    "stack_lg": "32px",
+                    "gutter": "24px",
+                    "margin": "32px",
+                    "max_width": "1200px",
+                    "columns": "12",
+                    "section_padding": "80px",
+                    "stack_sm": "8px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Libre Caslon Text"],
+                    "display-xl": ["Libre Caslon Text"],
+                    "headline-sm": ["Libre Caslon Text"],
+                    "display-md": ["Libre Caslon Text"],
+                    "body-md": ["DM Sans"],
+                    "code-reservation": ["Space Mono"],
+                    "label-caps": ["DM Sans"],
+                    "display-md-mobile": ["Libre Caslon Text"],
+                    "body-sm": ["DM Sans"],
+                    "body-lg": ["DM Sans"]
+            },
+            "fontSize": {
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                    "display-xl": ["64px", {"lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                    "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "400"}],
+                    "display-md": ["36px", {"lineHeight": "44px", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "code-reservation": ["16px", {"lineHeight": "24px", "fontWeight": "500"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                    "display-md-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "400"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .voice-pulse {
+            animation: pulse 2s infinite ease-in-out;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.2; }
+            100% { transform: scale(1); opacity: 0.5; }
+        }
+        .editorial-shadow {
+            box-shadow: 0px 4px 20px rgba(45, 36, 33, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md overflow-x-hidden min-h-screen">
+<!-- TopNavBar -->
+<header class="bg-surface/95 dark:bg-surface/95 backdrop-blur-xl border-b border-outline-variant/30 dark:border-outline/30 docked full-width top-0 sticky z-40">
+<div class="flex justify-between items-center w-full px-margin py-4 max-w-max_width mx-auto">
+<div class="font-display-md text-display-md text-primary dark:text-primary-fixed-dim">Saffron Table</div>
+<nav class="hidden md:flex gap-8 items-center">
+<a class="font-body-md text-body-md tracking-[0.1em] uppercase text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Menu</a>
+<a class="font-body-md text-body-md tracking-[0.1em] uppercase text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Experience</a>
+<a class="font-body-md text-body-md tracking-[0.1em] uppercase text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Private Dining</a>
+<a class="font-body-md text-body-md tracking-[0.1em] uppercase text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Locations</a>
+</nav>
+<button class="bg-primary-container text-on-primary-container px-6 py-2 rounded-lg font-bold Active:opacity-80 Active:scale-95 transition-all">
+                Reserve a Table
+            </button>
+</div>
+</header>
+<main class="max-w-max_width mx-auto px-margin py-section_padding">
+<!-- Hero Section for context -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter items-center mb-section_padding">
+<div class="order-2 md:order-1">
+<h1 class="font-display-xl text-display-xl mb-stack_md text-on-surface leading-tight">Authentic Flavors, Modern Sophistication.</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-stack_lg max-w-lg">Join us for a sensory journey through the spice routes of the east, reimagined for the contemporary palate in an elegant, airy setting.</p>
+<div class="flex gap-stack_md">
+<button class="bg-primary text-on-primary px-8 py-3 rounded-lg font-bold">View Menu</button>
+<button class="border border-outline text-on-surface px-8 py-3 rounded-lg font-bold">The Experience</button>
+</div>
+</div>
+<div class="order-1 md:order-2">
+<div class="rounded-xl overflow-hidden aspect-[4/3] editorial-shadow">
+<img class="w-full h-full object-cover" data-alt="A high-end restaurant interior featuring warm ivory walls and minimalist furniture. Large windows let in soft, natural daylight that illuminates the elegant tables set with fine porcelain. The atmosphere is sophisticated and inviting, characterized by a refined editorial luxury aesthetic and a palette of warm neutrals and soft golds." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9psid1ED6zMaL4LwPvgV0VLrif-WiK9yuqeMWQ_efr93tBphsgRft9Budi0p4YGOlJIO1mWI5oYy7o2MptMl8iuzNhVceMN4-WLGdM8NhEq571Ux0RFliyTJl3pCii9YaLu744UJRFCQ_0avmZ60gGOq1CxUFo-tlTsck7I-aTRh05VrGtaAbl5p5q5WP5STWPUd_Uzl36BvZTqkcTqLP3ILaE62BVNa6Ce6FUeLVZSoieWmVo-6oAI-C3HAOMySM8vMuMRsFMOA"/>
+</div>
+</div>
+</div>
+<!-- Featured Section -->
+<div class="bg-surface-container rounded-xl p-stack_lg grid grid-cols-1 md:grid-cols-3 gap-gutter mb-section_padding">
+<div class="p-6">
+<span class="material-symbols-outlined text-primary mb-2" data-icon="restaurant">restaurant</span>
+<h3 class="font-headline-sm text-headline-sm mb-2">Curated Menu</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Signature dishes crafted with seasonal spices and locally sourced ingredients.</p>
+</div>
+<div class="p-6">
+<span class="material-symbols-outlined text-primary mb-2" data-icon="wine_bar">wine_bar</span>
+<h3 class="font-headline-sm text-headline-sm mb-2">Private Cellar</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">An extensive collection of world-class wines paired perfectly with our cuisine.</p>
+</div>
+<div class="p-6">
+<span class="material-symbols-outlined text-primary mb-2" data-icon="calendar_month">calendar_month</span>
+<h3 class="font-headline-sm text-headline-sm mb-2">Easy Booking</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Seamless reservations via our website or our intelligent AI voice concierge.</p>
+</div>
+</div>
+</main>
+<!-- SideNavBar (The Voice Widget) -->
+<aside class="hidden md:flex flex-col z-50 fixed right-8 bottom-8 w-[400px] h-[600px] rounded-xl overflow-hidden bg-surface-container-highest dark:bg-inverse-surface border border-outline-variant dark:border-outline shadow-md" id="voice-concierge">
+<!-- Widget Header -->
+<div class="bg-inverse-surface dark:bg-surface-container-lowest p-6 flex justify-between items-center text-surface-bright">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container text-3xl" data-icon="mic" style="font-variation-settings: 'FILL' 1;">mic</span>
+</div>
+<div>
+<h2 class="font-display-md-mobile text-display-md-mobile leading-tight">Concierge</h2>
+<p class="font-body-sm text-body-sm opacity-80">AI Voice Reservation</p>
+</div>
+</div>
+<button class="hover:opacity-70 transition-opacity">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<!-- Widget Content (Empty State) -->
+<div class="flex-1 overflow-y-auto p-6 flex flex-col gap-6 bg-surface-bright">
+<!-- User Prompt -->
+<div class="flex justify-end">
+<div class="bg-surface-container-high text-on-surface-variant p-4 rounded-xl rounded-tr-none max-w-[80%] font-body-md italic shadow-sm">
+                    "I'd like a table for 4 at 7:00 PM this Saturday."
+                </div>
+</div>
+<!-- Agent Bubble: No Availability -->
+<div class="flex justify-start">
+<div class="bg-surface-container-lowest text-on-surface p-4 rounded-xl rounded-tl-none max-w-[85%] editorial-shadow border border-outline-variant/30">
+<p class="font-body-md mb-2">No tables available near that time on Saturday. Would another day work?</p>
+</div>
+</div>
+<!-- Rose Light Banner (Informational) -->
+<div class="bg-[#fcf2f2] border border-[#ecdcdc] rounded-lg p-4 flex gap-3 items-start">
+<span class="material-symbols-outlined text-[#8a5b5b] shrink-0" data-icon="info">info</span>
+<div>
+<p class="text-[#4a3939] font-body-sm leading-snug">Saturday evenings are currently fully booked. We recommend exploring our available slots for the following days.</p>
+</div>
+</div>
+<!-- Suggested Alternate Chips -->
+<div class="flex flex-col gap-3 mt-2">
+<p class="font-label-caps text-label-caps text-[#817662] uppercase tracking-wider">Suggested Dates</p>
+<div class="flex flex-wrap gap-2">
+<button class="bg-surface-container py-2 px-4 rounded-full border border-outline-variant hover:bg-primary-container hover:text-on-primary-container transition-all text-on-surface-variant font-body-md flex items-center gap-2 group">
+<span class="material-symbols-outlined text-sm group-hover:scale-110 transition-transform" data-icon="event">event</span>
+                        Sunday, May 31
+                    </button>
+<button class="bg-surface-container py-2 px-4 rounded-full border border-outline-variant hover:bg-primary-container hover:text-on-primary-container transition-all text-on-surface-variant font-body-md flex items-center gap-2 group">
+<span class="material-symbols-outlined text-sm group-hover:scale-110 transition-transform" data-icon="event">event</span>
+                        Monday, June 1
+                    </button>
+</div>
+</div>
+<!-- Secondary Actions -->
+<div class="mt-4 flex flex-col gap-2">
+<button class="w-full border border-secondary text-secondary py-3 rounded-lg font-body-md hover:bg-secondary/5 transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-xl" data-icon="schedule">schedule</span>
+                    Try a different time
+                </button>
+<p class="text-center font-body-sm text-[#817662] mt-2 italic">Or tell me which other dates you're interested in.</p>
+</div>
+</div>
+<!-- Widget Footer (Active Mic) -->
+<div class="bg-surface-container-lowest p-6 border-t border-outline-variant flex flex-col items-center gap-4">
+<div class="relative">
+<!-- Pulse rings -->
+<div class="absolute inset-0 bg-primary/20 rounded-full voice-pulse"></div>
+<div class="absolute inset-0 bg-primary/10 rounded-full voice-pulse" style="animation-delay: 0.5s;"></div>
+<button class="relative bg-primary text-on-primary w-16 h-16 rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-3xl" data-icon="mic" style="font-variation-settings: 'FILL' 1;">mic</span>
+</button>
+</div>
+<div class="text-center">
+<p class="font-body-md text-primary font-bold">Listening...</p>
+<div class="flex gap-1 justify-center mt-2">
+<div class="w-1 h-4 bg-primary rounded-full animate-bounce"></div>
+<div class="w-1 h-6 bg-primary rounded-full animate-bounce" style="animation-delay: 0.1s;"></div>
+<div class="w-1 h-3 bg-primary rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+<div class="w-1 h-5 bg-primary rounded-full animate-bounce" style="animation-delay: 0.3s;"></div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Footer -->
+<footer class="bg-inverse-surface dark:bg-surface-container-lowest full-width bottom-0">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-gutter px-margin py-section_padding max-w-max_width mx-auto">
+<div>
+<div class="font-display-md text-display-md text-surface-bright mb-stack_md">Saffron Table</div>
+<p class="font-body-sm text-body-sm text-surface-variant/80">Experience the intersection of tradition and elegance.</p>
+</div>
+<div class="flex flex-col gap-3">
+<h4 class="text-surface-bright font-bold uppercase tracking-widest text-xs">Explore</h4>
+<a class="font-body-sm text-body-sm text-surface-variant/80 hover:text-surface-bright transition-colors" href="#">Brand</a>
+<a class="font-body-sm text-body-sm text-surface-variant/80 hover:text-surface-bright transition-colors" href="#">Hours</a>
+<a class="font-body-sm text-body-sm text-surface-variant/80 hover:text-surface-bright transition-colors" href="#">Location</a>
+</div>
+<div class="flex flex-col gap-3">
+<h4 class="text-surface-bright font-bold uppercase tracking-widest text-xs">Support</h4>
+<a class="font-body-sm text-body-sm text-surface-variant/80 hover:text-surface-bright transition-colors" href="#">Privacy Policy</a>
+<a class="font-body-sm text-body-sm text-surface-variant/80 hover:text-surface-bright transition-colors" href="#">Contact</a>
+</div>
+<div class="flex flex-col gap-3">
+<h4 class="text-surface-bright font-bold uppercase tracking-widest text-xs">Connect</h4>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-surface-variant/80 hover:text-surface-bright cursor-pointer" data-icon="share">share</span>
+<span class="material-symbols-outlined text-surface-variant/80 hover:text-surface-bright cursor-pointer" data-icon="person">person</span>
+</div>
+</div>
+</div>
+<div class="border-t border-surface-variant/10 px-margin py-8 text-center">
+<p class="font-body-sm text-body-sm text-surface-variant/60">© 2024 Saffron Table. All Rights Reserved.</p>
+</div>
+</footer>
+<script>
+        // Simple micro-interaction for chips
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.classList.add('scale-95');
+                setTimeout(() => btn.classList.remove('scale-95'), 100);
+            });
+        });
+
+        // Toggle widget logic (for demo)
+        const widget = document.getElementById('voice-concierge');
+        const closeBtn = widget.querySelector('button');
+        
+        closeBtn.addEventListener('click', () => {
+            widget.style.transition = 'all 0.3s ease';
+            widget.style.opacity = '0';
+            widget.style.transform = 'translateY(20px)';
+            setTimeout(() => widget.style.display = 'none', 300);
+        });
+    </script>
+</body></html>

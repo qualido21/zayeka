@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Saffron Table | Voice Reservation Assistant</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@400;500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@100..900&amp;family=Libre+Caslon+Text:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            vertical-align: middle;
+        }
+        .mic-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .7; transform: scale(1.05); }
+        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-container": "#503a00",
+                        "on-tertiary-fixed-variant": "#4f4441",
+                        "on-primary-fixed-variant": "#5c4300",
+                        "background": "#fdf9f0",
+                        "tertiary": "#685c58",
+                        "on-primary-fixed": "#261a00",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "primary-container": "#d4a017",
+                        "on-error-container": "#93000a",
+                        "inverse-primary": "#f6be39",
+                        "primary-fixed-dim": "#f6be39",
+                        "error": "#ba1a1a",
+                        "on-secondary-container": "#536667",
+                        "on-surface-variant": "#4f4634",
+                        "secondary-fixed-dim": "#b6cacb",
+                        "primary-fixed": "#ffdfa0",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-surface": "#1c1c16",
+                        "outline": "#817662",
+                        "on-background": "#1c1c16",
+                        "inverse-on-surface": "#f5f0e7",
+                        "surface-container": "#f2ede4",
+                        "secondary-container": "#cfe4e4",
+                        "error-container": "#ffdad6",
+                        "surface-container-high": "#ece8df",
+                        "secondary-fixed": "#d2e6e7",
+                        "surface": "#fdf9f0",
+                        "surface-container-highest": "#e6e2d9",
+                        "inverse-surface": "#32302a",
+                        "secondary": "#4f6263",
+                        "tertiary-container": "#b4a5a1",
+                        "on-secondary-fixed-variant": "#374a4b",
+                        "on-secondary-fixed": "#0b1e1f",
+                        "surface-container-low": "#f7f3ea",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-container": "#453b38",
+                        "tertiary-fixed": "#f0dfda",
+                        "primary": "#795900",
+                        "surface-dim": "#dedad1",
+                        "surface-bright": "#fdf9f0",
+                        "outline-variant": "#d3c5ae",
+                        "surface-tint": "#795900",
+                        "tertiary-fixed-dim": "#d3c3be",
+                        "on-tertiary-fixed": "#221a17",
+                        "surface-variant": "#e6e2d9",
+                        "charcoal-ink": "#2D2421",
+                        "mist-white": "#F5F0E7",
+                        "teal-smoke": "#4F6263"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack_md": "16px",
+                        "stack_lg": "32px",
+                        "gutter": "24px",
+                        "margin": "32px",
+                        "max_width": "1200px",
+                        "columns": "12",
+                        "section_padding": "80px",
+                        "stack_sm": "8px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Libre Caslon Text"],
+                        "display-xl": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "display-md": ["Libre Caslon Text"],
+                        "body-md": ["DM Sans"],
+                        "code-reservation": ["Space Mono"],
+                        "label-caps": ["DM Sans"],
+                        "display-md-mobile": ["Libre Caslon Text"],
+                        "body-sm": ["DM Sans"],
+                        "body-lg": ["DM Sans"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                        "display-xl": ["64px", {"lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                        "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "400"}],
+                        "display-md": ["36px", {"lineHeight": "44px", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "code-reservation": ["16px", {"lineHeight": "24px", "fontWeight": "500"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "display-md-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "400"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen">
+<!-- Hero Background for Context -->
+<main class="relative h-screen w-full flex items-center justify-center overflow-hidden">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-30 blur-sm" data-alt="An atmospheric, high-end restaurant interior with warm ambient lighting reflecting off polished wooden tables and crystal glassware. The background is soft and ethereal, using a palette of warm ivory, parchment, and golden accents to convey a sense of calm luxury and sophisticated hospitality. The composition is spacious and minimalist, highlighting the serene mood of the establishment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1jwwf152XP4T-99VkBCIqJrfyoZ2fu6HbAjQ4PrtAKkkUmPymZjPDtayp5AaGNG1zeLdKFuZrajBCwvEpyNXqnkjBqKcRdNXZAAct0opwOmA8nK2skiVyOx9ltXbvl7wxcMR9Pj06aQaBL3Lqv9f56Rm1J04WPKv1gr5HOME6jolOxkmVUyZ_P00Q8CTLtc-mE5Jp43Y3S1xBCFh93KM5CoBLbdxwwGUtqUp1IsIdWJ0H1UkAKfHSpNX0gZ3jYmXtWUvvZxsS4Kw"/>
+</div>
+<div class="relative z-10 text-center max-w-2xl px-margin">
+<h1 class="font-display-xl text-display-xl text-primary mb-stack_md">Elevated Dining</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Saffron Table brings you the precision of modern dining with the warmth of traditional hospitality.</p>
+</div>
+<!-- SHARED COMPONENT: SideNavBar (Transformed into Voice Widget) -->
+<!-- Requirement: Panel 400x560px bottom-right, Pure Linen body, 16px radius, Sand Line border, widget shadow -->
+<div class="fixed right-8 bottom-8 w-[400px] h-[560px] bg-surface-container-lowest rounded-xl border border-outline-variant shadow-[0px_4px_20px_rgba(45,36,33,0.05)] overflow-hidden flex flex-col z-50" id="voice-assistant-widget">
+<!-- HEADER: 56px Espresso: "Saffron Table" Cormorant Garamond display-md Mist White, close X right -->
+<header class="h-[56px] bg-inverse-surface flex items-center justify-between px-6 shrink-0">
+<span class="font-display-md text-[24px] text-surface-bright tracking-tight">Saffron Table</span>
+<button aria-label="Close Assistant" class="text-surface-bright/80 hover:text-surface-bright transition-colors">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</header>
+<!-- BODY: Empty transcript except welcome bubble on Parchment -->
+<div class="flex-grow p-6 flex flex-col overflow-y-auto scrollbar-hide space-y-6">
+<!-- Agent Bubble (Requirement: Charcoal Ink agent text on Parchment) -->
+<div class="flex flex-col items-start max-w-[85%] space-y-2">
+<div class="bg-surface-container p-4 rounded-xl rounded-tl-none border border-outline-variant/30">
+<p class="text-charcoal-ink font-body-md leading-relaxed">
+                            Welcome to Saffron Table. I'm your digital concierge. 
+                            <br/><br/>
+                            How may I assist you this evening? I can help you <strong>book a table</strong>, <strong>check availability</strong>, or <strong>reschedule/cancel</strong> an existing reservation.
+                        </p>
+</div>
+<span class="text-on-surface-variant/60 text-[11px] font-label-caps ml-1">JUST NOW</span>
+</div>
+<!-- Teal Smoke privacy badge centered: "No phone or email needed" -->
+<div class="flex justify-center pt-4">
+<div class="bg-secondary-container/30 border border-secondary/20 px-4 py-2 rounded-full flex items-center space-x-2">
+<span class="material-symbols-outlined text-teal-smoke text-[18px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span class="text-teal-smoke font-label-caps tracking-wider text-[10px]">No phone or email needed</span>
+</div>
+</div>
+</div>
+<!-- FOOTER: large centered mic button 64px Saffron Gold circle, "Type instead" link left Warm Gray -->
+<footer class="p-8 relative bg-surface-container-lowest shrink-0">
+<div class="flex items-center justify-between">
+<!-- Placeholder to balance the Type Instead link -->
+<div class="w-24">
+<button class="text-on-surface-variant hover:text-primary text-[13px] font-body-sm transition-colors border-b border-transparent hover:border-primary">
+                            Type instead
+                        </button>
+</div>
+<!-- Voice Mic Button -->
+<div class="absolute left-1/2 -translate-x-1/2 -top-4">
+<button class="w-[64px] h-[64px] bg-primary rounded-full flex items-center justify-center text-on-primary shadow-lg hover:bg-primary/90 transition-all active:scale-95 group relative">
+<!-- Outer pulse rings -->
+<div class="absolute inset-0 rounded-full border-2 border-primary/30 mic-pulse"></div>
+<span class="material-symbols-outlined text-[32px] relative z-10" data-weight="fill" style="font-variation-settings: 'FILL' 1;">mic</span>
+</button>
+</div>
+<!-- Right placeholder for balance -->
+<div class="w-24 flex justify-end">
+<span class="material-symbols-outlined text-on-surface-variant/40">volume_up</span>
+</div>
+</div>
+<div class="text-center mt-10">
+<p class="text-on-surface-variant/40 font-label-caps text-[9px] uppercase tracking-[0.2em]">Listening for your request...</p>
+</div>
+</footer>
+</div>
+</main>
+<!-- Top Navigation Bar (Shared Component for Context) -->
+<nav class="fixed top-0 left-0 right-0 bg-surface/95 backdrop-blur-xl border-b border-outline-variant/30 h-20 z-40">
+<div class="max-w-max_width mx-auto px-margin h-full flex items-center justify-between">
+<div class="font-display-md text-display-md text-primary tracking-tight">
+                Saffron Table
+            </div>
+<div class="hidden md:flex items-center space-x-10">
+<a class="font-label-caps text-[13px] tracking-[0.15em] uppercase text-on-surface hover:text-primary transition-colors" href="#">Menu</a>
+<a class="font-label-caps text-[13px] tracking-[0.15em] uppercase text-on-surface hover:text-primary transition-colors" href="#">Experience</a>
+<a class="font-label-caps text-[13px] tracking-[0.15em] uppercase text-on-surface hover:text-primary transition-colors" href="#">Locations</a>
+<button class="bg-primary text-on-primary px-6 py-2.5 rounded-lg font-label-caps text-[12px] tracking-[0.1em] hover:opacity-90 transition-all active:scale-95">
+                    Reserve a Table
+                </button>
+</div>
+</div>
+</nav>
+<script>
+        // Simple micro-interaction for the widget close
+        const widget = document.getElementById('voice-assistant-widget');
+        const closeBtn = widget.querySelector('button[aria-label="Close Assistant"]');
+        
+        closeBtn.addEventListener('click', () => {
+            widget.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+            widget.style.opacity = '0';
+            widget.style.transform = 'translateY(20px) scale(0.95)';
+            setTimeout(() => {
+                widget.classList.add('hidden');
+            }, 300);
+        });
+
+        // Toggle animation on mic click
+        const micBtn = widget.querySelector('button.group');
+        let isListening = true;
+
+        micBtn.addEventListener('click', () => {
+            isListening = !isListening;
+            const pulse = micBtn.querySelector('.mic-pulse');
+            const statusText = widget.querySelector('footer p');
+            
+            if (isListening) {
+                pulse.classList.add('mic-pulse');
+                statusText.innerText = 'Listening for your request...';
+                statusText.classList.remove('opacity-20');
+            } else {
+                pulse.classList.remove('mic-pulse');
+                statusText.innerText = 'Tap to start talking';
+                statusText.classList.add('opacity-20');
+            }
+        });
+    </script>
+</body></html>

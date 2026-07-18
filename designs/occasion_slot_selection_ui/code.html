@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&amp;family=DM+Sans:wght@400;500;700&amp;family=Space+Mono:wght@500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@100..900&amp;family=Libre+Caslon+Text:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-primary-container": "#503a00",
+                    "on-tertiary-fixed-variant": "#4f4441",
+                    "on-primary-fixed-variant": "#5c4300",
+                    "background": "#fdf9f0",
+                    "tertiary": "#685c58",
+                    "on-primary-fixed": "#261a00",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "primary-container": "#d4a017",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#f6be39",
+                    "primary-fixed-dim": "#f6be39",
+                    "error": "#ba1a1a",
+                    "on-secondary-container": "#536667",
+                    "on-surface-variant": "#4f4634",
+                    "secondary-fixed-dim": "#b6cacb",
+                    "primary-fixed": "#ffdfa0",
+                    "on-primary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "on-surface": "#1c1c16",
+                    "outline": "#817662",
+                    "on-background": "#1c1c16",
+                    "inverse-on-surface": "#f5f0e7",
+                    "surface-container": "#f2ede4",
+                    "secondary-container": "#cfe4e4",
+                    "error-container": "#ffdad6",
+                    "surface-container-high": "#ece8df",
+                    "secondary-fixed": "#d2e6e7",
+                    "surface": "#fdf9f0",
+                    "surface-container-highest": "#e6e2d9",
+                    "inverse-surface": "#32302a",
+                    "secondary": "#4f6263",
+                    "tertiary-container": "#b4a5a1",
+                    "on-secondary-fixed-variant": "#374a4b",
+                    "on-secondary-fixed": "#0b1e1f",
+                    "surface-container-low": "#f7f3ea",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-container": "#453b38",
+                    "tertiary-fixed": "#f0dfda",
+                    "primary": "#795900",
+                    "surface-dim": "#dedad1",
+                    "surface-bright": "#fdf9f0",
+                    "outline-variant": "#d3c5ae",
+                    "surface-tint": "#795900",
+                    "tertiary-fixed-dim": "#d3c3be",
+                    "on-tertiary-fixed": "#221a17",
+                    "surface-variant": "#e6e2d9"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack_md": "16px",
+                    "stack_lg": "32px",
+                    "gutter": "24px",
+                    "margin": "32px",
+                    "max_width": "1200px",
+                    "columns": "12",
+                    "section_padding": "80px",
+                    "stack_sm": "8px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Libre Caslon Text"],
+                    "display-xl": ["Libre Caslon Text"],
+                    "headline-sm": ["Libre Caslon Text"],
+                    "display-md": ["Libre Caslon Text"],
+                    "body-md": ["DM Sans"],
+                    "code-reservation": ["Space Mono"],
+                    "label-caps": ["DM Sans"],
+                    "display-md-mobile": ["Libre Caslon Text"],
+                    "body-sm": ["DM Sans"],
+                    "body-lg": ["DM Sans"]
+            },
+            "fontSize": {
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                    "display-xl": ["64px", {"lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                    "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "400"}],
+                    "display-md": ["36px", {"lineHeight": "44px", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "code-reservation": ["16px", {"lineHeight": "24px", "fontWeight": "500"}],
+                    "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                    "display-md-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "400"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+<!-- Hero Content Background (Visual Anchor) -->
+<section class="relative w-full h-[600px] flex items-center justify-center overflow-hidden">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-80" data-alt="A high-end restaurant interior with warm, ambient lighting, elegant wooden tables, and sophisticated minimalist decor. The scene is bathed in soft ivory and golden tones, creating a luxurious and inviting atmosphere for private dining. High-resolution photography captures the tactile textures of linen and polished surfaces, embodying a refined editorial luxury aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbE85K_q5gMEfldQIuzGYNGg1Xj2AqbKEJAqpHvEphvqKqYdx-RUCMuI0D-f811rGoIU3hnkXjoFwMwkQS9WuZ61eqOrZXNFb-z_P4UpCdCpV0OVkuE7vMTBKDx94IMgx8gy-eskWkzdr5hLWwqNQGzzxE-Ss490tDjljDd1ZVmV7bB7azxmCSQOyGjJ1ftc-F9yhvtNaMuDrR864c0oowUmyJ42bQpVT1af6odt4t_jIqZCLbjU15DA-8DMidSonte7Xfw5Ebi0k"/>
+<div class="absolute inset-0 bg-gradient-to-b from-transparent to-surface/90"></div>
+</div>
+<div class="relative z-10 text-center px-margin max-w-max_width">
+<h1 class="font-display-xl text-display-xl text-on-surface mb-stack_md">The Art of Dining</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">Experience culinary precision and traditional hospitality in an atmosphere designed for the modern epicurean.</p>
+</div>
+</section>
+<!-- Top Navigation Bar -->
+<nav class="bg-surface/95 dark:bg-surface/95 backdrop-blur-xl border-b border-outline-variant/30 dark:border-outline/30 font-body-md text-body-md tracking-[0.1em] uppercase docked full-width top-0 sticky z-40">
+<div class="flex justify-between items-center w-full px-margin py-4 max-w-max_width mx-auto">
+<div class="font-display-md text-display-md text-primary dark:text-primary-fixed-dim">Saffron Table</div>
+<div class="hidden md:flex gap-gutter">
+<a class="text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Menu</a>
+<a class="text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Experience</a>
+<a class="text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Private Dining</a>
+<a class="text-on-surface dark:text-on-surface-variant hover:text-primary transition-colors" href="#">Locations</a>
+</div>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-lg font-label-caps hover:opacity-90 transition-all">Reserve a Table</button>
+</div>
+</nav>
+<!-- Voice Assistant Widget (The Focus Area) -->
+<div class="fixed right-8 bottom-8 w-[400px] h-[640px] rounded-xl overflow-hidden bg-surface-container-highest dark:bg-inverse-surface border border-outline-variant dark:border-outline shadow-md flex flex-col z-50">
+<!-- Header -->
+<div class="p-6 bg-inverse-surface text-surface-bright flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary">mic</span>
+</div>
+<div>
+<h3 class="font-display-md-mobile text-display-md-mobile leading-tight">Concierge</h3>
+<p class="font-body-sm text-body-sm opacity-80">AI Voice Reservation</p>
+</div>
+</div>
+<button class="material-symbols-outlined opacity-60 hover:opacity-100">close</button>
+</div>
+<!-- Chat/Interaction Canvas -->
+<div class="flex-1 overflow-y-auto p-6 space-y-stack_lg bg-surface">
+<!-- Agent Message -->
+<div class="space-y-stack_sm">
+<div class="bg-surface-container-low p-4 rounded-xl rounded-tl-none border border-outline-variant/30 max-w-[85%]">
+<p class="font-body-md text-body-md text-on-surface">To ensure everything is perfect, could you please tell me the occasion for your visit?</p>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant/60 ml-1">Assistant · Now</span>
+</div>
+<!-- Occasion Chips Section -->
+<div class="space-y-stack_sm">
+<div class="flex gap-2 overflow-x-auto hide-scrollbar -mx-2 px-2 py-1">
+<button class="px-4 py-2 whitespace-nowrap rounded-full font-body-sm text-body-sm bg-surface border-2 border-primary text-primary font-bold transition-all">
+                        Special Occasion
+                    </button>
+<button class="px-4 py-2 whitespace-nowrap rounded-full font-body-sm text-body-sm bg-surface border border-outline-variant text-on-surface-variant hover:border-primary transition-all">
+                        Business Dinner
+                    </button>
+<button class="px-4 py-2 whitespace-nowrap rounded-full font-body-sm text-body-sm bg-surface border border-outline-variant text-on-surface-variant hover:border-primary transition-all">
+                        Casual Dining
+                    </button>
+<button class="px-4 py-2 whitespace-nowrap rounded-full font-body-sm text-body-sm bg-surface border border-outline-variant text-on-surface-variant hover:border-primary transition-all">
+                        Birthday
+                    </button>
+<button class="px-4 py-2 whitespace-nowrap rounded-full font-body-sm text-body-sm bg-surface border border-outline-variant text-on-surface-variant hover:border-primary transition-all">
+                        Anniversary
+                    </button>
+</div>
+</div>
+<!-- Time Slot Selection Section -->
+<div class="space-y-stack_md pt-stack_sm">
+<p class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">Available Time Slots</p>
+<div class="space-y-3">
+<!-- Highlighted Slot -->
+<button class="w-full text-left p-4 rounded-xl bg-surface-bright border-2 border-secondary/40 shadow-sm flex items-center justify-between transition-all group hover:border-secondary">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-code-reservation text-code-reservation text-primary">8:00 PM IST</span>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-secondary/10 text-secondary uppercase">Available</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Recommended for your preferences</span>
+</div>
+<span class="material-symbols-outlined text-secondary opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+</button>
+<!-- Alternate Slots -->
+<button class="w-full text-left p-4 rounded-xl bg-surface border border-outline-variant flex items-center justify-between transition-all group hover:bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="font-code-reservation text-code-reservation text-on-surface-variant">7:30 PM IST</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</button>
+<button class="w-full text-left p-4 rounded-xl bg-surface border border-outline-variant flex items-center justify-between transition-all group hover:bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="font-code-reservation text-code-reservation text-on-surface-variant">8:30 PM IST</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Voice Footer -->
+<div class="p-6 bg-surface-container-high border-t border-outline-variant/30">
+<div class="flex flex-col items-center gap-4">
+<div class="flex items-center gap-1">
+<div class="w-1 h-4 bg-primary animate-[bounce_1s_infinite_0.1s]"></div>
+<div class="w-1 h-8 bg-primary animate-[bounce_1s_infinite_0.2s]"></div>
+<div class="w-1 h-6 bg-primary animate-[bounce_1s_infinite_0.3s]"></div>
+<div class="w-1 h-10 bg-primary animate-[bounce_1s_infinite_0.4s]"></div>
+<div class="w-1 h-4 bg-primary animate-[bounce_1s_infinite_0.5s]"></div>
+</div>
+<button class="w-full bg-primary text-on-primary py-4 rounded-full font-label-caps flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all">
+<span class="material-symbols-outlined">mic</span>
+                    Start Talking
+                </button>
+</div>
+</div>
+</div>
+<!-- Main Footer -->
+<footer class="bg-inverse-surface dark:bg-surface-container-lowest text-on-primary-fixed dark:text-primary">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-gutter px-margin py-section_padding max-w-max_width mx-auto">
+<div class="col-span-2 md:col-span-1">
+<div class="font-display-md text-display-md text-surface-bright mb-stack_md">Saffron Table</div>
+<p class="font-body-sm text-body-sm text-surface-variant/80">Exquisite dining reimagined with artisanal passion.</p>
+</div>
+<div>
+<h4 class="font-label-caps text-label-caps text-surface-bright mb-4">Explore</h4>
+<ul class="space-y-2 font-body-sm text-body-sm text-surface-variant/80">
+<li><a class="hover:text-surface-bright transition-colors" href="#">Brand</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Hours</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-caps text-label-caps text-surface-bright mb-4">Contact</h4>
+<ul class="space-y-2 font-body-sm text-body-sm text-surface-variant/80">
+<li><a class="hover:text-surface-bright transition-colors" href="#">Location</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Privacy Policy</a></li>
+</ul>
+</div>
+<div class="col-span-2 md:col-span-1 border-t md:border-t-0 border-outline/20 pt-stack_md md:pt-0">
+<p class="font-body-sm text-body-sm text-surface-variant/60">© 2024 Saffron Table. All Rights Reserved.</p>
+</div>
+</div>
+</footer>
+<script>
+        // Simple logic for interactive states
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (this.innerText.includes('PM IST')) {
+                    // Reset all slots
+                    document.querySelectorAll('button').forEach(b => {
+                        if (b.innerText.includes('PM IST')) {
+                            b.classList.remove('border-secondary/40', 'bg-surface-bright');
+                            b.classList.add('border-outline-variant', 'bg-surface');
+                        }
+                    });
+                    // Highlight selected
+                    this.classList.add('border-secondary/40', 'bg-surface-bright');
+                    this.classList.remove('border-outline-variant', 'bg-surface');
+                }
+            });
+        });
+    </script>
+</body></html>

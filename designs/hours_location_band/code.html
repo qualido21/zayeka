@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-container": "#503a00",
+                        "on-tertiary-fixed-variant": "#4f4441",
+                        "on-primary-fixed-variant": "#5c4300",
+                        "background": "#fdf9f0",
+                        "tertiary": "#685c58",
+                        "on-primary-fixed": "#261a00",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "primary-container": "#d4a017",
+                        "on-error-container": "#93000a",
+                        "inverse-primary": "#f6be39",
+                        "primary-fixed-dim": "#f6be39",
+                        "error": "#ba1a1a",
+                        "on-secondary-container": "#536667",
+                        "on-surface-variant": "#4f4634",
+                        "secondary-fixed-dim": "#b6cacb",
+                        "primary-fixed": "#ffdfa0",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-surface": "#1c1c16",
+                        "outline": "#817662",
+                        "on-background": "#1c1c16",
+                        "inverse-on-surface": "#f5f0e7",
+                        "surface-container": "#f2ede4",
+                        "secondary-container": "#cfe4e4",
+                        "error-container": "#ffdad6",
+                        "surface-container-high": "#ece8df",
+                        "secondary-fixed": "#d2e6e7",
+                        "surface": "#fdf9f0",
+                        "surface-container-highest": "#e6e2d9",
+                        "inverse-surface": "#32302a",
+                        "secondary": "#4f6263",
+                        "tertiary-container": "#b4a5a1",
+                        "on-secondary-fixed-variant": "#374a4b",
+                        "on-secondary-fixed": "#0b1e1f",
+                        "surface-container-low": "#f7f3ea",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-container": "#453b38",
+                        "tertiary-fixed": "#f0dfda",
+                        "primary": "#795900",
+                        "surface-dim": "#dedad1",
+                        "surface-bright": "#fdf9f0",
+                        "outline-variant": "#d3c5ae",
+                        "surface-tint": "#795900",
+                        "tertiary-fixed-dim": "#d3c3be",
+                        "on-tertiary-fixed": "#221a17",
+                        "surface-variant": "#e6e2d9"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack_md": "16px",
+                        "stack_lg": "32px",
+                        "gutter": "24px",
+                        "margin": "32px",
+                        "max_width": "1200px",
+                        "columns": "12",
+                        "section_padding": "80px",
+                        "stack_sm": "8px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Libre Caslon Text"],
+                        "display-xl": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "display-md": ["Libre Caslon Text"],
+                        "body-md": ["DM Sans"],
+                        "code-reservation": ["Space Mono"],
+                        "label-caps": ["DM Sans"],
+                        "display-md-mobile": ["Libre Caslon Text"],
+                        "body-sm": ["DM Sans"],
+                        "body-lg": ["DM Sans"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                        "display-xl": ["64px", {"lineHeight": "72px", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                        "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "400"}],
+                        "display-md": ["36px", {"lineHeight": "44px", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "code-reservation": ["16px", {"lineHeight": "24px", "fontWeight": "500"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "display-md-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "400"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #fdf9f0;
+            color: #1c1c16;
+        }
+    </style>
+</head>
+<body class="antialiased font-body-md text-body-md">
+<!-- TopNavBar -->
+<header class="bg-surface/95 backdrop-blur-xl border-b border-outline-variant/30 docked full-width top-0 sticky z-50">
+<nav class="flex justify-between items-center w-full px-margin py-4 max-w-max_width mx-auto">
+<div class="font-display-md text-display-md text-primary">Saffron Table</div>
+<div class="hidden md:flex gap-stack_lg items-center font-body-md text-body-md tracking-[0.1em] uppercase">
+<a class="text-on-surface hover:text-primary transition-colors" href="#">Menu</a>
+<a class="text-on-surface hover:text-primary transition-colors" href="#">Experience</a>
+<a class="text-on-surface hover:text-primary transition-colors" href="#">Private Dining</a>
+<a class="text-on-surface hover:text-primary transition-colors" href="#">Locations</a>
+</div>
+<button class="bg-primary-container text-on-primary-container px-6 py-2 rounded-lg font-label-caps hover:opacity-90 transition-all active:scale-95">
+                Reserve a Table
+            </button>
+</nav>
+</header>
+<main>
+<!-- Info Section: Hours & Location -->
+<section class="bg-surface py-section_padding">
+<div class="max-w-max_width mx-auto px-margin">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-24 items-start">
+<!-- Left Column: Hours -->
+<div class="space-y-stack_lg">
+<h2 class="font-display-md text-display-md text-on-surface border-b border-outline-variant pb-stack_md">Hours of Service</h2>
+<div class="space-y-stack_md font-body-md text-body-md text-on-surface-variant">
+<div class="flex justify-between py-2 border-b border-outline-variant/30">
+<span>Monday — Thursday</span>
+<span class="text-on-surface">12:00 PM – 10:00 PM</span>
+</div>
+<div class="flex justify-between py-2 border-b border-outline-variant/30">
+<span>Friday — Saturday</span>
+<span class="text-on-surface font-bold text-primary">12:00 PM – 11:30 PM</span>
+</div>
+<div class="flex justify-between py-2 border-b border-outline-variant/30">
+<span>Sunday Brunch</span>
+<span class="text-on-surface">11:00 AM – 4:00 PM</span>
+</div>
+<div class="flex justify-between py-2">
+<span>Sunday Dinner</span>
+<span class="text-on-surface">6:00 PM – 9:30 PM</span>
+</div>
+</div>
+<div class="pt-stack_lg space-y-2">
+<p class="font-body-md text-body-md text-on-surface">12-14, Heritage Arcade, MG Road</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Near Old Mint Plaza, Bangalore 560001</p>
+<p class="font-body-sm text-body-sm text-outline italic">All times displayed in Indian Standard Time (IST)</p>
+<a class="inline-flex items-center gap-2 pt-4 text-secondary hover:text-primary transition-colors font-label-caps border-b border-secondary/30 pb-1" href="#">
+<span class="material-symbols-outlined text-[18px]">directions</span>
+                                Get directions
+                            </a>
+</div>
+</div>
+<!-- Right Column: Map Placeholder -->
+<div class="relative group">
+<div class="aspect-[4/3] md:aspect-square bg-surface-container-high rounded-xl border border-outline-variant overflow-hidden flex items-center justify-center shadow-sm">
+<!-- Artistic Map Placeholder using CSS background and icon -->
+<div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, #817662 1px, transparent 0); background-size: 24px 24px;"></div>
+<div class="z-10 text-center flex flex-col items-center">
+<div class="w-16 h-16 bg-primary-container rounded-full flex items-center justify-center shadow-lg animate-bounce">
+<span class="material-symbols-outlined text-on-primary-container text-display-md" data-weight="fill" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+<div class="mt-4 px-6 py-2 bg-surface rounded-full border border-outline-variant shadow-sm font-label-caps text-on-surface-variant">
+                                    Saffron Table
+                                </div>
+</div>
+<!-- Map Context Image Placeholder -->
+<img alt="Map background" class="absolute inset-0 w-full h-full object-cover grayscale mix-blend-overlay opacity-30" data-alt="An artistic, high-contrast black and white map view of a sophisticated urban district. The image is stylized with a soft-focus editorial lens, emphasizing architectural clean lines and organized city blocks. The aesthetic is professional and minimalist, maintaining the warm ivory and parchment color palette through clever lighting and shadows. The mood is calm and inviting, suggestive of a high-end destination in a historic yet modern metropolitan area." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXTD_dbcft9hJ7Rg-y4O8IbKuRdz-T7fYOSseyL8g5_y0UbIkm6uIcJm-iqCvr0sIEJNacVa0FoXHYANYFfGZLizdX76esc0g2n-w_8sSnzO2olRtW_Q4pEkd4UoauiLx8rYSRMGGZWGU80l5ObY7l7XNEUADjMA86XaSg7XX1WMglkQDksK2htQeZ-7S11p9Nk8NIehm4OJqDmMbGGzaXBonm4IVHsz5izSQONd6uhUqbatbicKdxHmISYGPYi7oLEbTYXvgSz3Q"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- SideNavBar (Voice Assistant Widget) -->
+<aside class="hidden md:flex flex-col z-50 fixed right-8 bottom-8 w-[400px] h-[560px] rounded-xl overflow-hidden bg-surface-container-highest border border-outline-variant shadow-md">
+<div class="bg-inverse-surface p-6 text-surface-bright flex justify-between items-center">
+<div>
+<h3 class="font-display-md-mobile text-display-md-mobile">Concierge</h3>
+<p class="text-body-sm opacity-80">AI Voice Reservation</p>
+</div>
+<div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container">mic</span>
+</div>
+</div>
+<div class="flex-1 p-6 space-y-4 overflow-y-auto bg-surface-container-lowest">
+<div class="bg-primary-container text-on-primary-container p-4 rounded-lg self-start max-w-[80%]">
+<p class="font-body-md">Welcome back. Would you like to check your "My Bookings" or hear today's "Special Offers"?</p>
+</div>
+<div class="grid grid-cols-2 gap-stack_sm pt-stack_lg">
+<button class="flex items-center gap-3 p-3 bg-surface-container-high hover:bg-primary/10 transition-colors rounded-lg text-on-surface-variant active:scale-105 duration-200">
+<span class="material-symbols-outlined">mic</span> Voice Assistant
+                </button>
+<button class="flex items-center gap-3 p-3 bg-primary-container text-on-primary-container rounded-lg active:scale-105 duration-200">
+<span class="material-symbols-outlined">event_available</span> My Bookings
+                </button>
+<button class="flex items-center gap-3 p-3 bg-surface-container-high hover:bg-primary/10 transition-colors rounded-lg text-on-surface-variant active:scale-105 duration-200">
+<span class="material-symbols-outlined">restaurant_menu</span> Menu Explorer
+                </button>
+<button class="flex items-center gap-3 p-3 bg-surface-container-high hover:bg-primary/10 transition-colors rounded-lg text-on-surface-variant active:scale-105 duration-200">
+<span class="material-symbols-outlined">auto_awesome</span> Special Offers
+                </button>
+</div>
+</div>
+<div class="p-4 bg-surface-container-highest border-t border-outline-variant">
+<button class="w-full bg-primary text-on-primary py-3 rounded-lg font-label-caps">Start Talking</button>
+</div>
+</aside>
+<!-- Footer -->
+<footer class="bg-inverse-surface text-surface-variant/80">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-gutter px-margin py-section_padding max-w-max_width mx-auto">
+<div class="col-span-2 md:col-span-1">
+<div class="font-display-md text-display-md text-surface-bright mb-stack_md">Saffron Table</div>
+<p class="text-body-sm max-w-xs">An elevated culinary journey through contemporary Indian flavors and traditional hospitality.</p>
+</div>
+<div>
+<h4 class="font-label-caps text-surface-bright mb-stack_md">Brand</h4>
+<ul class="space-y-2">
+<li><a class="hover:text-surface-bright transition-colors" href="#">Our Story</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Experience</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Press</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-caps text-surface-bright mb-stack_md">Guest Services</h4>
+<ul class="space-y-2">
+<li><a class="hover:text-surface-bright transition-colors" href="#">Locations</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Hours</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Careers</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-caps text-surface-bright mb-stack_md">Legal</h4>
+<ul class="space-y-2">
+<li><a class="hover:text-surface-bright transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="hover:text-surface-bright transition-colors" href="#">Terms of Service</a></li>
+</ul>
+</div>
+</div>
+<div class="border-t border-surface-variant/10 py-8 px-margin text-center">
+<p class="font-body-sm text-body-sm">© 2024 Saffron Table. All Rights Reserved.</p>
+</div>
+</footer>
+</body></html>

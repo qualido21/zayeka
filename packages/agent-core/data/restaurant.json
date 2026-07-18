@@ -1,0 +1,18 @@
+{
+  "hours": {
+    "monday": "Closed",
+    "tuesday": "6:00 PM – 11:00 PM",
+    "wednesday": "6:00 PM – 11:00 PM",
+    "thursday": "6:00 PM – 11:00 PM",
+    "friday": "6:00 PM – 11:30 PM",
+    "saturday": "12:30 PM – 3:00 PM, 6:00 PM – 11:30 PM",
+    "sunday": "12:30 PM – 3:00 PM, 6:00 PM – 10:30 PM"
+  },
+  "location": {
+    "address": "14 Marine Drive, Nariman Point, Mumbai 400021",
+    "landmark": "Opposite the Nariman Point promenade, next to Hotel Ambassador",
+    "googleMapsQuery": "Zayeka, Marine Drive, Mumbai"
+  },
+  "parking": "Complimentary valet parking is available at the main entrance from 6 PM onward. Self-parking is available in the Nariman Point public lot two minutes' walk away.",
+  "contactNote": "For anything the voice/text assistant can't help with, our staff are reachable directly at the restaurant during opening hours."
+}
