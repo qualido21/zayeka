@@ -137,8 +137,17 @@ these are code gaps; all need credentials/hardware this environment never had):
      audio/webm and whether Gemini transcribes that format (webm isn't on Gemini's documented list;
      audio/wav is now PROVEN to transcribe perfectly, so a server-side transcode would be a safe
      fallback if webm misbehaves).
-  3. Configure real Google credentials per docs/MCP_SETUP.md and verify one real confirm creates an
-     actual Calendar event + Sheet row, then one cancel and one reschedule update both.
+  3. ✅ DONE (2026-07-19, real service account `zayeka-table-mcp@gen-lang-client-0468285575`):
+     live confirm created a REAL Calendar event ("Dining Hold — Special Occasion — TABLE-KJD",
+     2026-07-24T20:00+05:30 on info.qualido21@gmail.com, verified via events.get) and a REAL Sheet
+     row (row 2, exact PRD column layout, verified via values.get); a conversational cancel through
+     the live Gemini agent then deleted the event (status: cancelled) and updated ONLY the Status
+     column of the row (other columns untouched — the targeted per-column update works). All three
+     Google env vars are set locally AND on Vercel (production + preview). DOC FIX during setup:
+     `GOOGLE_CALENDAR_ID=primary` is wrong for service accounts (it resolves to the SA's own
+     invisible calendar) — MCP_SETUP.md now says to use the owning account's Gmail address.
+     Not yet exercised live: reschedule against real Google (unit-tested; same updateCalendarHold/
+     updateReservationLogFields paths the verified cancel used).
   4. Edit packages/agent-core/data/restaurant.json — hours/address/parking are fictional placeholders.
   5. Browser pass on the widget UI: session resume on refresh, reopen-mid-conversation, focus rings,
      screen-reader transcript announcements.

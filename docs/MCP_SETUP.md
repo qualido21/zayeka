@@ -49,10 +49,14 @@ way you'd share a Calendar or Sheet with a colleague:
 In `.env` (not committed — see `.env.example` for the placeholder names):
 
 ```
-GOOGLE_CALENDAR_ID=primary                 # or a specific calendar's ID from its settings page
+GOOGLE_CALENDAR_ID=<owner-gmail-address-or-calendar-id>
 GOOGLE_SHEET_ID=<the-spreadsheet-id-from-its-url>
 GOOGLE_SERVICE_ACCOUNT_JSON='{"client_email":"...","private_key":"...", ...}'
 ```
+
+> Do **not** use `primary` for `GOOGLE_CALENDAR_ID` with a service account — that resolves to the
+> service account's *own* calendar, which no human can see. Use the owning account's Gmail address
+> (the primary calendar's ID) or a secondary calendar's ID from its settings page.
 
 `GOOGLE_SERVICE_ACCOUNT_JSON` is the **entire contents** of the downloaded JSON key file, as a
 single-line string (keep the `\n` sequences inside `private_key` literally — most `.env` loaders
