@@ -60,8 +60,8 @@ describe("rescheduleReservation", () => {
       time: "20:00",
     });
     // E14 bookkeeping: the old slot is released, the new one is held.
-    expect(mockInventoryService.isBooked("2026-05-30", "special_occasion", "19:00")).toBe(false);
-    expect(mockInventoryService.isBooked("2026-05-30", "special_occasion", "20:00")).toBe(true);
+    expect(await mockInventoryService.isBooked("2026-05-30", "special_occasion", "19:00")).toBe(false);
+    expect(await mockInventoryService.isBooked("2026-05-30", "special_occasion", "20:00")).toBe(true);
   });
 
   it("E4/E14-style: returns alternates instead of moving the reservation when the requested slot isn't free", async () => {

@@ -54,7 +54,7 @@ describe("cancelReservation", () => {
       status: "cancelled",
     });
     // The cancelled slot is released back to inventory (E14 bookkeeping).
-    expect(mockInventoryService.isBooked("2026-05-30", "special_occasion", "20:00")).toBe(false);
+    expect(await mockInventoryService.isBooked("2026-05-30", "special_occasion", "20:00")).toBe(false);
   });
 
   it("is case/whitespace insensitive on the code", async () => {

@@ -157,6 +157,18 @@ rate-limit backoff; T7 optimistic locking; Redis-backed stores (everything is in
 single-process); streaming/VAD voice (tap-to-talk is the deliberate Phase 1 scope); pre-existing
 moderate postcss advisory transitive via Next.js.
 
+POST-PLAN ADDENDUM (2026-07-19): persistent storage swap COMPLETE. Sessions (24h TTL per PRD
+retention), reservations, and booked-slot state now live in Upstash Redis (REST transport,
+provisioned via Vercel Marketplace as "upstash-kv-coquelicot-lantern", env vars auto-injected;
+in-memory fallback preserved for env-less local/test runs). All stores are async now; tool calls
+in the DialogManager loop run SEQUENTIALLY (Promise.all caused concurrent read-modify-write
+clobbering on KV — caught by unit tests during migration). Verified locally: a booked session
+survived a full server kill+restart. This removes the "in-memory only" limitation that broke
+conversations on Vercel production. Remaining known gaps: mcp-integrations idempotency caches are
+still per-instance in-memory (low risk — codes are generated fresh per attempt), and there is no
+cross-instance lock on confirm (two simultaneous confirms of the same slot on different instances
+could race — acceptable at pilot scale, fix with SET NX before real volume).
+
 Next sprint should start with: N/A — plan complete. Next session should work from the pre-pilot
 checklist above, not a sprint section.
 ```

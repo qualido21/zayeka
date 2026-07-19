@@ -182,7 +182,7 @@ export async function handleMessage(
   options: HandleMessageOptions = {}
 ): Promise<DialogResult> {
   const generate = options.generateContent ?? generateGeminiContent;
-  const session = sessionStore.get(sessionId);
+  const session = await sessionStore.get(sessionId);
   if (!session) {
     throw new Error(`DialogManager: session ${sessionId} not found`);
   }
@@ -191,18 +191,18 @@ export async function handleMessage(
   // consume a turn itself, so a capped session keeps politely refusing rather than looping.
   if (session.turnCount >= MAX_TURNS_PER_SESSION) {
     logEvent("dialog.turn_capped", { sessionId, turnCount: session.turnCount });
-    sessionStore.update(sessionId, { lastAgentMessage: TURN_CAP_MESSAGE });
-    return { reply: TURN_CAP_MESSAGE, state: sessionStore.get(sessionId)! };
+    await sessionStore.update(sessionId, { lastAgentMessage: TURN_CAP_MESSAGE });
+    return { reply: TURN_CAP_MESSAGE, state: (await sessionStore.get(sessionId))! };
   }
 
   if (isMedicalAdviceRequest(userText)) {
-    sessionStore.appendHistory(
+    await sessionStore.appendHistory(
       sessionId,
       { role: "user", parts: [{ text: userText }] },
       { role: "model", parts: [{ text: MEDICAL_REFUSAL_MESSAGE }] }
     );
-    sessionStore.update(sessionId, { lastAgentMessage: MEDICAL_REFUSAL_MESSAGE });
-    const state = sessionStore.incrementTurn(sessionId);
+    await sessionStore.update(sessionId, { lastAgentMessage: MEDICAL_REFUSAL_MESSAGE });
+    const state = await sessionStore.incrementTurn(sessionId);
     logEvent("dialog.guardrail_refusal", { sessionId, kind: "medical", turnCount: state.turnCount });
     return { reply: MEDICAL_REFUSAL_MESSAGE, state };
   }
@@ -228,8 +228,8 @@ export async function handleMessage(
     const functionCalls = response.functionCalls ?? [];
     if (functionCalls.length === 0) {
       const reply = response.text ?? "";
-      sessionStore.update(sessionId, { history, lastAgentMessage: reply });
-      const state = sessionStore.incrementTurn(sessionId);
+      await sessionStore.update(sessionId, { history, lastAgentMessage: reply });
+      const state = await sessionStore.incrementTurn(sessionId);
       logEvent("dialog.turn", {
         sessionId,
         turnCount: state.turnCount,
@@ -240,21 +240,25 @@ export async function handleMessage(
       return { reply, state };
     }
 
-    const responseParts: Part[] = await Promise.all(
-      functionCalls.map(async (call) => ({
+    // Tool calls MUST run sequentially: each executeToolCall does a read-modify-write on the
+    // KV-backed session, and concurrent calls (e.g. classify_intent + set_slots in one model turn)
+    // would clobber each other's writes (caught by the unit tests during the KV migration).
+    const responseParts: Part[] = [];
+    for (const call of functionCalls) {
+      responseParts.push({
         functionResponse: {
           name: call.name,
           response: await executeToolCall(sessionId, call),
         },
-      }))
-    );
+      });
+    }
     history = [...history, { role: "user", parts: responseParts }];
   }
 
   const fallbackReply =
     "I'm having trouble completing that right now — could you tell me the date, time, and occasion again?";
-  sessionStore.update(sessionId, { history, lastAgentMessage: fallbackReply });
-  const state = sessionStore.incrementTurn(sessionId);
+  await sessionStore.update(sessionId, { history, lastAgentMessage: fallbackReply });
+  const state = await sessionStore.incrementTurn(sessionId);
   return { reply: fallbackReply, state };
 }
 
@@ -275,34 +279,34 @@ async function executeToolCall(sessionId: string, call: FunctionCall): Promise<R
   switch (call.name) {
     case "classify_intent": {
       const newIntent = args.intent as SessionState["intent"];
-      const session = sessionStore.get(sessionId);
+      const session = await sessionStore.get(sessionId);
       const intentChanged = session?.intent !== undefined && session.intent !== newIntent;
       // E10: switching intent mid-flow drops stale slot offers from the old flow (e.g. a slot-offer
       // card for a booking the guest abandoned to cancel a different reservation instead) — the
       // session itself, its history, and any existing reservation are untouched.
-      sessionStore.update(sessionId, { intent: newIntent, ...(intentChanged ? { lastOffer: undefined } : {}) });
+      await sessionStore.update(sessionId, { intent: newIntent, ...(intentChanged ? { lastOffer: undefined } : {}) });
       return { ok: true };
     }
 
     case "set_slots": {
-      sessionStore.update(sessionId, {
+      await sessionStore.update(sessionId, {
         slots: definedSlots({
           occasion: args.occasion as OccasionType | undefined,
           date: args.date as string | undefined,
           time: args.time as string | undefined,
         }),
       });
-      return { ok: true, slots: sessionStore.get(sessionId)?.slots };
+      return { ok: true, slots: (await sessionStore.get(sessionId))?.slots };
     }
 
     case "offer_slots": {
       const date = args.date as string;
       const occasion = args.occasion as OccasionType;
       const time = args.time as string | undefined;
-      const result = mockInventoryService.getSlots({ date, occasion, time });
+      const result = await mockInventoryService.getSlots({ date, occasion, time });
       // Persist the raw result so the widget can render real tappable slot cards; the model gets
       // the same data plus human-readable labels below (it doesn't need our client-side formatting).
-      sessionStore.update(sessionId, {
+      await sessionStore.update(sessionId, {
         slots: definedSlots({ date, occasion, time }),
         lastOffer: result,
       });
@@ -326,7 +330,7 @@ async function executeToolCall(sessionId: string, call: FunctionCall): Promise<R
         return { ok: false, reason: result.reason, error: result.error };
       }
 
-      sessionStore.update(sessionId, {
+      await sessionStore.update(sessionId, {
         slots: { occasion, date, time, code: result.reservation.code },
         lastOffer: undefined, // nothing left to offer once a booking is confirmed
       });
@@ -366,7 +370,7 @@ async function executeToolCall(sessionId: string, call: FunctionCall): Promise<R
           // (live testing showed it guessing "today" and even inventing alternate times). The
           // `hint` is deliberately imperative: data alone wasn't enough for the model to retry
           // with the corrected date.
-          const existing = reservationStore.get(code.trim().toUpperCase());
+          const existing = await reservationStore.get(code.trim().toUpperCase());
           const wrongDayLikely = existing && existing.date !== newDate && result.offers.length === 0;
           return {
             ok: false,

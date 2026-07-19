@@ -1,3 +1,4 @@
+import { storage } from "./storage";
 import type { OccasionType, Reservation, ReservationStatus } from "./types";
 
 const HOLD_DURATION_MS = 15 * 60 * 1000;
@@ -10,20 +11,23 @@ export interface CreateConfirmedReservationParams {
   calendarEventId: string;
 }
 
-export class ReservationStore {
-  constructor(private reservations: Map<string, Reservation> = new Map()) {}
+function key(code: string): string {
+  return `reservation:${code}`;
+}
 
-  has(code: string): boolean {
-    return this.reservations.has(code);
+export class ReservationStore {
+  async has(code: string): Promise<boolean> {
+    return storage.exists(key(code));
   }
 
-  get(code: string): Reservation | undefined {
-    return this.reservations.get(code);
+  async get(code: string): Promise<Reservation | undefined> {
+    const raw = await storage.get(key(code));
+    return raw ? (JSON.parse(raw) as Reservation) : undefined;
   }
 
   /** Only called once a Calendar hold has actually succeeded (PRD §10: Calendar is required
    *  before a code is ever issued) — there is deliberately no "create without a calendarEventId". */
-  createConfirmed(params: CreateConfirmedReservationParams): Reservation {
+  async createConfirmed(params: CreateConfirmedReservationParams): Promise<Reservation> {
     const now = Date.now();
     const reservation: Reservation = {
       code: params.code,
@@ -36,46 +40,31 @@ export class ReservationStore {
       createdAt: now,
       expiresAt: now + HOLD_DURATION_MS,
     };
-    this.reservations.set(params.code, reservation);
+    await storage.set(key(params.code), JSON.stringify(reservation));
     return reservation;
   }
 
-  setSheetRowId(code: string, sheetRowId: number): Reservation {
-    const existing = this.reservations.get(code);
+  private async patch(code: string, changes: Partial<Reservation>): Promise<Reservation> {
+    const existing = await this.get(code);
     if (!existing) {
       throw new Error(`ReservationStore: reservation ${code} not found`);
     }
-    const updated: Reservation = { ...existing, sheetRowId };
-    this.reservations.set(code, updated);
+    const updated: Reservation = { ...existing, ...changes };
+    await storage.set(key(code), JSON.stringify(updated));
     return updated;
   }
 
-  updateStatus(code: string, status: ReservationStatus): Reservation {
-    const existing = this.reservations.get(code);
-    if (!existing) {
-      throw new Error(`ReservationStore: reservation ${code} not found`);
-    }
-    const updated: Reservation = { ...existing, status };
-    this.reservations.set(code, updated);
-    return updated;
+  async setSheetRowId(code: string, sheetRowId: number): Promise<Reservation> {
+    return this.patch(code, { sheetRowId });
   }
 
-  reschedule(code: string, params: { date: string; time: string }): Reservation {
-    const existing = this.reservations.get(code);
-    if (!existing) {
-      throw new Error(`ReservationStore: reservation ${code} not found`);
-    }
-    const updated: Reservation = { ...existing, date: params.date, time: params.time, status: "rescheduled" };
-    this.reservations.set(code, updated);
-    return updated;
+  async updateStatus(code: string, status: ReservationStatus): Promise<Reservation> {
+    return this.patch(code, { status });
+  }
+
+  async reschedule(code: string, params: { date: string; time: string }): Promise<Reservation> {
+    return this.patch(code, { date: params.date, time: params.time, status: "rescheduled" });
   }
 }
 
-// Cached on globalThis so the in-memory store survives Next.js dev-server HMR reloads.
-const globalForAgentCore = globalThis as unknown as { __agentCoreReservationStore?: ReservationStore };
-
-export const reservationStore = globalForAgentCore.__agentCoreReservationStore ?? new ReservationStore();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForAgentCore.__agentCoreReservationStore = reservationStore;
-}
+export const reservationStore = new ReservationStore();

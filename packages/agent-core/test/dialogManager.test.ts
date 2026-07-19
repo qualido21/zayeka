@@ -54,7 +54,7 @@ function functionResponseByName(
 
 describe("DialogManager", () => {
   it("never calls the model for medical/nutritional questions and short-circuits with the canned refusal", async () => {
-    const session = sessionStore.create();
+    const session = await sessionStore.create();
     const generate = stubModel([]);
 
     const result = await handleMessage(session.sessionId, "Is this dish safe for my peanut allergy?", {
@@ -68,7 +68,7 @@ describe("DialogManager", () => {
   });
 
   it("runs the book_new happy path: occasion -> date/time -> offer -> confirm with a TABLE-XXX code", async () => {
-    const session = sessionStore.create();
+    const session = await sessionStore.create();
 
     // Turn 1: guest states the occasion.
     const turn1 = stubModel([
@@ -139,7 +139,7 @@ describe("DialogManager", () => {
   });
 
   it("check_availability queries slots but never confirms a booking", async () => {
-    const session = sessionStore.create();
+    const session = await sessionStore.create();
     const generate = stubModel([
       () => ({
         functionCalls: [
@@ -164,7 +164,7 @@ describe("DialogManager", () => {
   });
 
   it("stops after the tool-loop cap instead of looping forever if the model never stops calling tools", async () => {
-    const session = sessionStore.create();
+    const session = await sessionStore.create();
     const generate = vi.fn(async (): Promise<GenerateContentResponse> => {
       const call: FunctionCall = { name: "classify_intent", args: { intent: "book_new" } };
       return {
@@ -184,7 +184,7 @@ describe("DialogManager", () => {
     const confirmed = await confirmBooking({ occasion: "special_occasion", date: "2026-05-30", time: "20:00" });
     if (!confirmed.ok) throw new Error("setup: expected confirmBooking to succeed");
 
-    const session = sessionStore.create();
+    const session = await sessionStore.create();
     const generate = stubModel([
       () => ({
         functionCalls: [
@@ -208,7 +208,7 @@ describe("DialogManager", () => {
   });
 
   it("E6: cancel_reservation with an unknown code reports not_found rather than an error", async () => {
-    const session = sessionStore.create();
+    const session = await sessionStore.create();
     const generate = stubModel([
       () => ({ functionCalls: [{ name: "cancel_reservation", args: { code: "TABLE-ZZZ" } }] }),
       (params) => {
@@ -229,7 +229,7 @@ describe("DialogManager", () => {
     const confirmed = await confirmBooking({ occasion: "standard_dining", date: "2026-05-30", time: "18:00" });
     if (!confirmed.ok) throw new Error("setup: expected confirmBooking to succeed");
 
-    const session = sessionStore.create();
+    const session = await sessionStore.create();
     const generate = stubModel([
       () => ({
         functionCalls: [
@@ -261,8 +261,8 @@ describe("DialogManager", () => {
   });
 
   it("caps the session at 25 turns with a friendly message and no model call", async () => {
-    const session = sessionStore.create();
-    sessionStore.update(session.sessionId, { turnCount: MAX_TURNS_PER_SESSION });
+    const session = await sessionStore.create();
+    await sessionStore.update(session.sessionId, { turnCount: MAX_TURNS_PER_SESSION });
     const generate = stubModel([]);
 
     const result = await handleMessage(session.sessionId, "One more table please", {
@@ -276,7 +276,7 @@ describe("DialogManager", () => {
   });
 
   it("includes the restaurant FAQ (hours/location/parking) in the system prompt for general_inquiry", async () => {
-    const session = sessionStore.create();
+    const session = await sessionStore.create();
     let capturedSystemInstruction = "";
     const generate = vi.fn(async (params: GenerateParams & { config?: { systemInstruction?: string } }) => {
       capturedSystemInstruction = params.config?.systemInstruction ?? "";

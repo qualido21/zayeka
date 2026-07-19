@@ -27,7 +27,7 @@ export async function cancelReservation(
   deps: CancelReservationDeps = defaultDeps
 ): Promise<CancelReservationResult> {
   const code = rawCode.trim().toUpperCase();
-  const reservation = reservationStore.get(code);
+  const reservation = await reservationStore.get(code);
 
   if (!reservation) {
     return { ok: false, reason: "not_found" };
@@ -43,8 +43,8 @@ export async function cancelReservation(
     await deps.updateReservationLogFields({ rowId: reservation.sheetRowId, status: "cancelled" });
   }
 
-  const updated = reservationStore.updateStatus(code, "cancelled");
-  mockInventoryService.markAvailable(reservation.date, reservation.occasion, reservation.time);
+  const updated = await reservationStore.updateStatus(code, "cancelled");
+  await mockInventoryService.markAvailable(reservation.date, reservation.occasion, reservation.time);
   logEvent("booking.cancelled", { code, date: reservation.date, time: reservation.time });
   return { ok: true, reservation: updated };
 }

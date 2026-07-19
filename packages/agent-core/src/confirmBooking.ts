@@ -54,7 +54,7 @@ export async function confirmBooking(
   params: ConfirmBookingParams,
   deps: ConfirmBookingDeps = defaultDeps
 ): Promise<ConfirmBookingResult> {
-  const stillAvailable = mockInventoryService.getSlots(params).status === "exact";
+  const stillAvailable = (await mockInventoryService.getSlots(params)).status === "exact";
   if (!stillAvailable) {
     logEvent("booking.slot_taken", { ...params });
     return {
@@ -64,7 +64,7 @@ export async function confirmBooking(
     };
   }
 
-  const code = codeGenerator.generate((candidate) => reservationStore.has(candidate));
+  const code = await codeGenerator.generate((candidate) => reservationStore.has(candidate));
   const occasionLabel = OCCASION_LABELS[params.occasion];
 
   let calendarEventId: string;
@@ -89,9 +89,9 @@ export async function confirmBooking(
     };
   }
 
-  mockInventoryService.markBooked(params.date, params.occasion, params.time);
+  await mockInventoryService.markBooked(params.date, params.occasion, params.time);
 
-  let reservation = reservationStore.createConfirmed({
+  let reservation = await reservationStore.createConfirmed({
     code,
     occasion: params.occasion,
     date: params.date,
@@ -108,7 +108,7 @@ export async function confirmBooking(
         time: params.time,
         status: "confirmed",
       });
-      reservation = reservationStore.setSheetRowId(code, logResult.rowId);
+      reservation = await reservationStore.setSheetRowId(code, logResult.rowId);
       logEvent("mcp.sheet_append", { ok: true, code, rowId: logResult.rowId, mode: logResult.mode, attempt });
       break;
     } catch (error) {

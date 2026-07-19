@@ -26,7 +26,7 @@ describe("confirmBooking", () => {
     expect(result.reservation.code).toMatch(/^TABLE-[A-Z][A-Z0-9]{2}$/);
     expect(result.reservation.calendarEventId).toBe(`evt-${result.reservation.code}`);
     expect(result.reservation.sheetRowId).toBe(1);
-    expect(reservationStore.get(result.reservation.code)).toEqual(result.reservation);
+    expect(await reservationStore.get(result.reservation.code)).toEqual(result.reservation);
   });
 
   it("does NOT issue a code when the Calendar hold fails", async () => {
@@ -97,13 +97,13 @@ describe("confirmBooking", () => {
   });
 
   it("E14: a booked slot disappears from subsequent getSlots offers", async () => {
-    const before = mockInventoryService.getSlots({ date: "2026-05-30", occasion: "large_group" });
+    const before = await mockInventoryService.getSlots({ date: "2026-05-30", occasion: "large_group" });
     expect(before.offers.map((o) => o.time)).toEqual(["19:00", "20:00"]);
 
     const result = await confirmBooking({ occasion: "large_group", date: "2026-05-30", time: "19:00" }, makeDeps());
     expect(result.ok).toBe(true);
 
-    const after = mockInventoryService.getSlots({ date: "2026-05-30", occasion: "large_group" });
+    const after = await mockInventoryService.getSlots({ date: "2026-05-30", occasion: "large_group" });
     expect(after.offers.map((o) => o.time)).toEqual(["20:00"]);
   });
 

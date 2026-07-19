@@ -9,7 +9,7 @@ interface SlotsRequestBody {
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = sessionStore.get(id);
+  const session = await sessionStore.get(id);
 
   if (!session) {
     return NextResponse.json({ error: "Session not found" }, { status: 404 });
@@ -28,13 +28,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "time must be a string (HH:mm) if provided" }, { status: 400 });
   }
 
-  const result = mockInventoryService.getSlots({ date, occasion: occasion as OccasionType, time });
+  const result = await mockInventoryService.getSlots({ date, occasion: occasion as OccasionType, time });
 
-  sessionStore.update(id, {
+  await sessionStore.update(id, {
     intent: session.intent ?? "book_new",
     slots: { date, time, occasion: occasion as OccasionType },
   });
-  sessionStore.incrementTurn(id);
+  await sessionStore.incrementTurn(id);
 
   return NextResponse.json(result);
 }

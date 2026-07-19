@@ -1,15 +1,21 @@
 import { randomUUID } from "node:crypto";
 import type { Content } from "@saffron-table/ai-clients";
+import { storage } from "./storage";
 import type { SessionState } from "./types";
+
+// PRD §11 minimal retention: session transcripts live 24h, enforced via KV TTL.
+const SESSION_TTL_SECONDS = 24 * 60 * 60;
 
 export type SessionPatch = Partial<Omit<SessionState, "sessionId" | "createdAt" | "slots">> & {
   slots?: Partial<SessionState["slots"]>;
 };
 
-export class SessionStore {
-  constructor(private sessions: Map<string, SessionState> = new Map()) {}
+function key(sessionId: string): string {
+  return `session:${sessionId}`;
+}
 
-  create(): SessionState {
+export class SessionStore {
+  async create(): Promise<SessionState> {
     const now = Date.now();
     const session: SessionState = {
       sessionId: randomUUID(),
@@ -19,16 +25,17 @@ export class SessionStore {
       createdAt: now,
       updatedAt: now,
     };
-    this.sessions.set(session.sessionId, session);
+    await storage.set(key(session.sessionId), JSON.stringify(session), { ttlSeconds: SESSION_TTL_SECONDS });
     return session;
   }
 
-  get(sessionId: string): SessionState | undefined {
-    return this.sessions.get(sessionId);
+  async get(sessionId: string): Promise<SessionState | undefined> {
+    const raw = await storage.get(key(sessionId));
+    return raw ? (JSON.parse(raw) as SessionState) : undefined;
   }
 
-  update(sessionId: string, patch: SessionPatch): SessionState {
-    const existing = this.sessions.get(sessionId);
+  async update(sessionId: string, patch: SessionPatch): Promise<SessionState> {
+    const existing = await this.get(sessionId);
     if (!existing) {
       throw new Error(`SessionStore: session ${sessionId} not found`);
     }
@@ -38,20 +45,20 @@ export class SessionStore {
       slots: patch.slots ? { ...existing.slots, ...patch.slots } : existing.slots,
       updatedAt: Date.now(),
     };
-    this.sessions.set(sessionId, updated);
+    await storage.set(key(sessionId), JSON.stringify(updated), { ttlSeconds: SESSION_TTL_SECONDS });
     return updated;
   }
 
-  incrementTurn(sessionId: string): SessionState {
-    const existing = this.get(sessionId);
+  async incrementTurn(sessionId: string): Promise<SessionState> {
+    const existing = await this.get(sessionId);
     if (!existing) {
       throw new Error(`SessionStore: session ${sessionId} not found`);
     }
     return this.update(sessionId, { turnCount: existing.turnCount + 1 });
   }
 
-  appendHistory(sessionId: string, ...contents: Content[]): SessionState {
-    const existing = this.get(sessionId);
+  async appendHistory(sessionId: string, ...contents: Content[]): Promise<SessionState> {
+    const existing = await this.get(sessionId);
     if (!existing) {
       throw new Error(`SessionStore: session ${sessionId} not found`);
     }
@@ -59,11 +66,4 @@ export class SessionStore {
   }
 }
 
-// Cached on globalThis so the in-memory store survives Next.js dev-server HMR reloads.
-const globalForAgentCore = globalThis as unknown as { __agentCoreSessionStore?: SessionStore };
-
-export const sessionStore = globalForAgentCore.__agentCoreSessionStore ?? new SessionStore();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForAgentCore.__agentCoreSessionStore = sessionStore;
-}
+export const sessionStore = new SessionStore();

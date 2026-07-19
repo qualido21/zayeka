@@ -73,9 +73,11 @@ require `SARVAM_API_KEY`.
   slots, tool loops), tool calls, guardrail refusals, turn caps, MCP success/failure, bookings.
 - **Cost guardrails**: 25-turn session cap (checked before any model call); medical-advice guardrail
   short-circuits without a model call; tool loop capped at 4 iterations per turn.
-- **Limits**: all stores are in-memory (restart loses sessions/reservations; Redis is the planned
-  swap — `SessionStore` is interface-ready). One process only. See
-  [docs/EDGE_CASES.md](docs/EDGE_CASES.md) for edge-case coverage and deferrals.
+- **Storage**: sessions (24h TTL per the PRD retention rule), reservations, and booked-slot state
+  live in **Upstash Redis** (REST transport, serverless-safe) when `KV_REST_API_URL` +
+  `KV_REST_API_TOKEN` are set — provisioned via the Vercel Marketplace. Without those vars the app
+  falls back to in-memory storage (fine for one long-lived process; a warning is logged in
+  production). See [docs/EDGE_CASES.md](docs/EDGE_CASES.md) for edge-case coverage and deferrals.
 
 ## Documentation
 

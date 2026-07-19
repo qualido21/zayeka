@@ -39,7 +39,7 @@ export async function rescheduleReservation(
   deps: RescheduleReservationDeps = defaultDeps
 ): Promise<RescheduleReservationResult> {
   const code = params.code.trim().toUpperCase();
-  const reservation = reservationStore.get(code);
+  const reservation = await reservationStore.get(code);
 
   if (!reservation) {
     return { ok: false, reason: "not_found" };
@@ -48,7 +48,7 @@ export async function rescheduleReservation(
     return { ok: false, reason: "already_cancelled" };
   }
 
-  const availability = mockInventoryService.getSlots({
+  const availability = await mockInventoryService.getSlots({
     date: params.newDate,
     occasion: reservation.occasion,
     time: params.newTime,
@@ -76,10 +76,10 @@ export async function rescheduleReservation(
     });
   }
 
-  mockInventoryService.markAvailable(reservation.date, reservation.occasion, reservation.time);
-  mockInventoryService.markBooked(params.newDate, reservation.occasion, params.newTime);
+  await mockInventoryService.markAvailable(reservation.date, reservation.occasion, reservation.time);
+  await mockInventoryService.markBooked(params.newDate, reservation.occasion, params.newTime);
 
-  const updated = reservationStore.reschedule(code, { date: params.newDate, time: params.newTime });
+  const updated = await reservationStore.reschedule(code, { date: params.newDate, time: params.newTime });
   logEvent("booking.rescheduled", {
     code,
     fromDate: reservation.date,

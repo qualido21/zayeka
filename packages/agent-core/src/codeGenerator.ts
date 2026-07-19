@@ -8,10 +8,11 @@ function randomChar(charset: string): string {
 }
 
 export class CodeGenerator {
-  generate(isTaken: (code: string) => boolean = () => false): string {
+  /** `isTaken` may be sync or async (KV-backed uniqueness checks are async). */
+  async generate(isTaken: (code: string) => boolean | Promise<boolean> = () => false): Promise<string> {
     for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
       const code = `TABLE-${randomChar(FIRST_CHARSET)}${randomChar(SUFFIX_CHARSET)}${randomChar(SUFFIX_CHARSET)}`;
-      if (!isTaken(code)) {
+      if (!(await isTaken(code))) {
         return code;
       }
     }

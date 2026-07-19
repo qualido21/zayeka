@@ -9,7 +9,7 @@ interface ConfirmRequestBody {
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = sessionStore.get(id);
+  const session = await sessionStore.get(id);
 
   if (!session) {
     return NextResponse.json({ error: "Session not found" }, { status: 404 });
@@ -30,16 +30,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const result = await confirmBooking({ occasion, date, time });
 
   if (!result.ok) {
-    sessionStore.incrementTurn(id);
+    await sessionStore.incrementTurn(id);
     const status = result.reason === "slot_taken" ? 409 : 502;
     return NextResponse.json({ error: result.error, reason: result.reason }, { status });
   }
 
-  sessionStore.update(id, {
+  await sessionStore.update(id, {
     intent: "book_new",
     slots: { occasion, date, time, code: result.reservation.code },
   });
-  sessionStore.incrementTurn(id);
+  await sessionStore.incrementTurn(id);
 
   return NextResponse.json(result.reservation, { status: 201 });
 }

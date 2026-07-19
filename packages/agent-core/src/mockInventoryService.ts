@@ -1,4 +1,5 @@
 import rawMockInventory from "../data/mock-inventory.json" with { type: "json" };
+import { storage } from "./storage";
 import type { InventoryByDate, OccasionType, SlotOffer, SlotQueryResult } from "./types";
 
 function toMinutes(time: string): number {
@@ -7,8 +8,12 @@ function toMinutes(time: string): number {
 }
 
 function slotKey(date: string, occasion: OccasionType, time: string): string {
-  return `${date}|${occasion}|${time}`;
+  return `bookedslot:${date}|${occasion}|${time}`;
 }
+
+// Marker key so clearBookings() can enumerate without a KEYS scan: we track booked slot keys in a
+// single JSON index entry. Contention on it is acceptable at pilot scale (booking volume is low).
+const BOOKED_INDEX_KEY = "bookedslot:index";
 
 export interface SlotQuery {
   date: string;
@@ -23,20 +28,20 @@ export interface SlotQuery {
  * 3. ELSE IF nearby slots exist -> offer up to 2 closest by time distance
  * 4. ELSE -> none (caller offers another day)
  *
- * Also tracks confirmed bookings (PRD §12 E14: "slot taken between offer and confirm") so a slot
- * that's already been booked by someone else no longer shows up as available — the mock inventory
- * JSON itself is static and never decremented, this Set is the only source of "is this taken".
+ * Booked-slot tracking (PRD §12 E14) lives in KV storage so it is shared across serverless
+ * instances — the static inventory JSON is never mutated; the KV entries are the only source of
+ * "this slot is taken".
  */
 export class MockInventoryService {
-  private bookedSlots = new Set<string>();
-
   constructor(private inventory: InventoryByDate = rawMockInventory as InventoryByDate) {}
 
-  getSlots(query: SlotQuery): SlotQueryResult {
+  async getSlots(query: SlotQuery): Promise<SlotQueryResult> {
     const { date, occasion, time } = query;
-    const available = (this.inventory[date]?.[occasion] ?? []).filter(
-      (slotTime) => !this.bookedSlots.has(slotKey(date, occasion, slotTime))
+    const candidates = this.inventory[date]?.[occasion] ?? [];
+    const bookedFlags = await Promise.all(
+      candidates.map((slotTime) => storage.exists(slotKey(date, occasion, slotTime)))
     );
+    const available = candidates.filter((_, i) => !bookedFlags[i]);
 
     if (!time) {
       if (available.length === 0) {
@@ -68,27 +73,42 @@ export class MockInventoryService {
     return { status: "nearby", offers: nearest };
   }
 
-  findNearest(query: SlotQuery): SlotOffer[] {
-    return this.getSlots(query).offers;
+  async findNearest(query: SlotQuery): Promise<SlotOffer[]> {
+    return (await this.getSlots(query)).offers;
   }
 
-  isBooked(date: string, occasion: OccasionType, time: string): boolean {
-    return this.bookedSlots.has(slotKey(date, occasion, time));
+  async isBooked(date: string, occasion: OccasionType, time: string): Promise<boolean> {
+    return storage.exists(slotKey(date, occasion, time));
   }
 
-  markBooked(date: string, occasion: OccasionType, time: string): void {
-    this.bookedSlots.add(slotKey(date, occasion, time));
+  async markBooked(date: string, occasion: OccasionType, time: string): Promise<void> {
+    const k = slotKey(date, occasion, time);
+    await storage.set(k, "1");
+    const index = await this.readIndex();
+    if (!index.includes(k)) {
+      await storage.set(BOOKED_INDEX_KEY, JSON.stringify([...index, k]));
+    }
   }
 
   /** Frees a slot back up — called on cancel, and on reschedule for the old date/time. */
-  markAvailable(date: string, occasion: OccasionType, time: string): void {
-    this.bookedSlots.delete(slotKey(date, occasion, time));
+  async markAvailable(date: string, occasion: OccasionType, time: string): Promise<void> {
+    const k = slotKey(date, occasion, time);
+    await storage.del(k);
+    const index = await this.readIndex();
+    await storage.set(BOOKED_INDEX_KEY, JSON.stringify(index.filter((entry) => entry !== k)));
   }
 
-  /** Releases every held slot. Exposed for test isolation against the shared singleton below;
-   *  also a legitimate operational reset if the mock inventory data itself is ever reloaded. */
-  clearBookings(): void {
-    this.bookedSlots.clear();
+  /** Releases every held slot. Exposed for test isolation; also a legitimate operational reset
+   *  if the mock inventory data itself is ever reloaded. */
+  async clearBookings(): Promise<void> {
+    const index = await this.readIndex();
+    await Promise.all(index.map((k) => storage.del(k)));
+    await storage.del(BOOKED_INDEX_KEY);
+  }
+
+  private async readIndex(): Promise<string[]> {
+    const raw = await storage.get(BOOKED_INDEX_KEY);
+    return raw ? (JSON.parse(raw) as string[]) : [];
   }
 
   private toOffer(date: string, time: string, occasion: OccasionType, isExactMatch: boolean): SlotOffer {
@@ -96,13 +116,4 @@ export class MockInventoryService {
   }
 }
 
-// Cached on globalThis so booked-slot state survives Next.js dev-server HMR reloads, matching the
-// pattern used by sessionStore/reservationStore — this instance now holds real mutable state
-// (bookedSlots), unlike before, when it was purely a stateless reader of static inventory data.
-const globalForAgentCore = globalThis as unknown as { __agentCoreMockInventoryService?: MockInventoryService };
-
-export const mockInventoryService = globalForAgentCore.__agentCoreMockInventoryService ?? new MockInventoryService();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForAgentCore.__agentCoreMockInventoryService = mockInventoryService;
-}
+export const mockInventoryService = new MockInventoryService();
