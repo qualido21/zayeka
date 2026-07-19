@@ -29,7 +29,12 @@ export async function generateContent(params: GenerateDialogTurnParams): Promise
   return getClient().models.generateContent({
     model: GEMINI_MODEL,
     contents: params.contents,
-    config: params.config,
+    config: {
+      // Latency-critical voice/chat turns: disable model "thinking" — this is a constrained
+      // tool-driven dialog, not a reasoning task, and thinking tokens add seconds per turn.
+      thinkingConfig: { thinkingBudget: 0 },
+      ...params.config,
+    },
   });
 }
 

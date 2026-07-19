@@ -30,7 +30,7 @@ export function WidgetProvider({ children }: { children: ReactNode }) {
   const [showMicModal, setShowMicModal] = useState(false);
 
   const reservationSession = useReservationSession(setUiState);
-  const { ensureSession, confirmation, slotOffers, cancelVoiceTurn } = reservationSession;
+  const { ensureSession, confirmation, slotOffers, stopConversation } = reservationSession;
 
   const openWidget = useCallback(() => {
     setIsOpen(true);
@@ -48,10 +48,10 @@ export function WidgetProvider({ children }: { children: ReactNode }) {
   }, [confirmation, slotOffers, ensureSession]);
 
   const closeWidget = useCallback(() => {
-    cancelVoiceTurn();
+    stopConversation();
     setIsOpen(false);
     setShowMicModal(false);
-  }, [cancelVoiceTurn]);
+  }, [stopConversation]);
 
   useEffect(() => {
     const handleHash = () => {

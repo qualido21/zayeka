@@ -9,11 +9,11 @@ import {
   type WidgetUIState,
 } from "@/components/reservation-widget/types";
 import { formatSlotDate, formatSlotTime } from "@/lib/formatSlotLabel";
-import { useAudioPlayback } from "./useAudioPlayback";
-import { MicrophoneAccessError, useMicrophone } from "./useMicrophone";
+import { useVoiceConversation, type VoiceTurnResult } from "./useVoiceConversation";
 
 const STORAGE_KEY = "zayeka-session";
 const RESUME_WINDOW_MS = 30 * 60 * 1000;
+const MAX_TURNS = 25;
 
 interface StoredSession {
   sessionId: string;
@@ -35,6 +35,7 @@ export interface ConfirmationData {
 }
 
 interface ServerState {
+  turnCount?: number;
   slots?: { occasion?: OccasionType; date?: string; time?: string; code?: string };
   lastOffer?: { status: string; offers: RawSlotOffer[] } | null;
 }
@@ -64,9 +65,8 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
   const rawOffersRef = useRef<RawSlotOffer[]>([]);
   const sessionPromiseRef = useRef<Promise<string> | null>(null);
   const restoredRef = useRef(false);
-
-  const { isRecording, startRecording, stopRecording, cancelRecording } = useMicrophone();
-  const { play: playAudioReply } = useAudioPlayback();
+  const confirmationRef = useRef<ConfirmationData | null>(null);
+  const offersCountRef = useRef(0);
 
   // Restore a resumable session (created within the last 30 min) from sessionStorage on mount.
   useEffect(() => {
@@ -119,10 +119,18 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
     return sessionPromiseRef.current;
   }, [sessionId]);
 
+  /** The widget state the conversation content currently calls for. */
+  const deriveUiState = useCallback((): WidgetUIState => {
+    if (confirmationRef.current) return "confirmation";
+    if (offersCountRef.current > 0) return "slot-offer";
+    return "welcome";
+  }, []);
+
   const applyServerState = useCallback(
-    (state: ServerState, code: string | null | undefined) => {
+    (state: ServerState, code: string | null | undefined, opts: { setState?: boolean } = {}) => {
       const offers = state.lastOffer?.offers ?? [];
       rawOffersRef.current = offers;
+      offersCountRef.current = offers.length;
       setSlotOffers(
         offers.map((offer, index) => ({
           id: String(index),
@@ -133,24 +141,23 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
       );
 
       if (code) {
-        setConfirmation({
+        const data = {
           code,
           occasionLabel: occasionLabel(state.slots?.occasion),
           dateTimeLabel:
             state.slots?.date && state.slots?.time
               ? `${formatSlotDate(state.slots.date)} · ${formatSlotTime(state.slots.time)} IST`
               : "",
-        });
-        setUiState("confirmation");
-      } else if (offers.length > 0) {
-        setConfirmation(null);
-        setUiState("slot-offer");
+        };
+        confirmationRef.current = data;
+        setConfirmation(data);
       } else {
+        confirmationRef.current = null;
         setConfirmation(null);
-        setUiState("welcome");
       }
+      if (opts.setState !== false) setUiState(deriveUiState());
     },
-    [setUiState]
+    [setUiState, deriveUiState]
   );
 
   const sendText = useCallback(
@@ -198,27 +205,13 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
     [sendText]
   );
 
-  const startVoiceTurn = useCallback(async () => {
-    try {
-      await startRecording();
-      setErrorMessage(null);
-      setUiState("listening");
-    } catch (error) {
-      setErrorMessage(error instanceof MicrophoneAccessError ? error.message : "Couldn't access the microphone.");
-      setUiState("error");
-    }
-  }, [startRecording, setUiState]);
+  // ---- Hands-free voice conversation ------------------------------------------------------
 
-  const stopVoiceTurnAndSend = useCallback(async () => {
-    setIsLoading(true);
-    setUiState("speaking");
-    try {
-      const blob = await stopRecording();
+  const runVoiceTurn = useCallback(
+    async (blob: Blob): Promise<VoiceTurnResult> => {
       const sid = await ensureSession();
-
       const formData = new FormData();
       formData.append("audio", blob, "voice-message");
-
       const res = await fetch(`/api/session/${sid}/audio`, { method: "POST", body: formData });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "Something went wrong. Please try again.");
@@ -228,18 +221,67 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
         { id: nextMessageId("user"), speaker: "user", text: data.transcript },
         { id: nextMessageId("agent"), speaker: "agent", text: data.reply },
       ]);
-      applyServerState(data, data.code);
+      // Update offers/confirmation content but keep the voice chrome (listening/speaking) on top.
+      applyServerState(data, data.code, { setState: false });
+      return { transcript: data.transcript, reply: data.reply, data };
+    },
+    [ensureSession, applyServerState]
+  );
 
-      if (data.audio?.audioBase64) {
-        await playAudioReply(data.audio.audioBase64);
-      }
-    } catch (error) {
-      setErrorMessage(genericErrorMessage(error));
+  const fetchSpeech = useCallback(
+    async (text: string): Promise<string | null> => {
+      const sid = await ensureSession();
+      const res = await fetch(`/api/session/${sid}/tts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data?.audio?.audioBase64 ?? null;
+    },
+    [ensureSession]
+  );
+
+  const voice = useVoiceConversation({
+    runTurn: runVoiceTurn,
+    fetchSpeech,
+    onNoSpeech: () => {
+      setMessages((prev) => [
+        ...prev,
+        { id: nextMessageId("system"), speaker: "system", text: "Didn't hear anything — tap the mic when you're ready." },
+      ]);
+      setUiState(deriveUiState());
+    },
+    onError: (message) => {
+      setErrorMessage(message);
       setUiState("error");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [stopRecording, ensureSession, applyServerState, playAudioReply, setUiState]);
+    },
+    shouldContinue: (turn) => {
+      const state = (turn.data as { state?: { turnCount?: number } }).state;
+      return (state?.turnCount ?? 0) < MAX_TURNS;
+    },
+  });
+
+  const startConversation = useCallback(async () => {
+    setErrorMessage(null);
+    setUiState("listening");
+    void ensureSession().catch(() => {
+      /* surfaced when the first turn actually runs */
+    });
+    await voice.startConversation();
+    // Loop ended (user stopped, no-speech, cap, or error) — show whatever the content calls for,
+    // unless an error screen took over.
+    if (!confirmationRef.current && offersCountRef.current === 0 && errorMessage) return;
+    setUiState(deriveUiState());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voice.startConversation, ensureSession, deriveUiState, setUiState]);
+
+  const stopConversation = useCallback(() => {
+    voice.stopConversation();
+    setUiState(deriveUiState());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voice.stopConversation, deriveUiState, setUiState]);
 
   const clearError = useCallback(() => setErrorMessage(null), []);
 
@@ -248,14 +290,16 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
     slotOffers,
     confirmation,
     isLoading,
-    isRecording,
     errorMessage,
+    voiceStatus: voice.status,
+    micLevel: voice.micLevel,
     ensureSession,
     sendText,
     confirmSlot,
-    startVoiceTurn,
-    stopVoiceTurnAndSend,
-    cancelVoiceTurn: cancelRecording,
+    startConversation,
+    stopConversation,
+    skipSpeech: voice.skipSpeech,
+    sendNow: voice.sendNow,
     clearError,
   };
 }

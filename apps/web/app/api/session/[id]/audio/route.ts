@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
-import { synthesizeSpeech, transcribeAudio } from "@saffron-table/ai-clients";
+import { transcribeAudio } from "@saffron-table/ai-clients";
 import { handleMessage, logEvent, sessionStore } from "@saffron-table/agent-core";
 
+// STT + dialog only — speech synthesis moved to the parallel /tts route so the client can render
+// the transcript/reply bubbles immediately instead of waiting behind TTS (~1-2s perceived win).
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await sessionStore.get(id);
@@ -20,27 +22,27 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const audioBase64 = Buffer.from(await audio.arrayBuffer()).toString("base64");
   const mimeType = audio.type || "audio/wav";
 
+  const sttStart = Date.now();
   const transcript = await transcribeAudio({ mimeType, audioBase64 });
+  const sttMs = Date.now() - sttStart;
 
   if (!transcript) {
+    logEvent("voice.turn", { sessionId: id, sttMs, outcome: "empty_transcript" });
     return NextResponse.json(
       { error: "Could not understand the audio — please try again or switch to text." },
       { status: 422 }
     );
   }
 
+  const llmStart = Date.now();
   const { reply, state } = await handleMessage(id, transcript);
-
-  let audioReply: { mimeType: string; audioBase64: string } | null = null;
-  try {
-    audioReply = await synthesizeSpeech({ text: reply });
-    logEvent("tts.synthesized", { sessionId: id, bytes: audioReply.audioBase64.length });
-  } catch (error) {
-    // Degrade gracefully to text-only; the widget can still show the transcript. But never
-    // silently — a swallowed error here hid a real protocol bug during live verification.
-    logEvent("tts.failed", { sessionId: id, error: String(error) });
-    audioReply = null;
-  }
+  logEvent("voice.turn", {
+    sessionId: id,
+    sttMs,
+    llmMs: Date.now() - llmStart,
+    audioBytes: audio.size,
+    outcome: "ok",
+  });
 
   return NextResponse.json({
     transcript,
@@ -49,6 +51,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     slots: state.slots,
     code: state.slots.code,
     lastOffer: state.lastOffer ?? null,
-    audio: audioReply,
   });
 }

@@ -58,25 +58,28 @@ export function ReservationPanel({
     slotOffers,
     confirmation,
     isLoading,
-    isRecording,
     errorMessage,
+    voiceStatus,
+    micLevel,
     sendText,
     confirmSlot,
-    startVoiceTurn,
-    stopVoiceTurnAndSend,
-    cancelVoiceTurn,
+    startConversation,
+    stopConversation,
+    skipSpeech,
+    sendNow,
     clearError,
   } = useWidget();
 
   const [textInput, setTextInput] = useState("");
 
-  const isTextMode = uiState === "text-mode";
-  const isSpeaking = uiState === "speaking";
   const isLive = mode === "live";
+  const voiceActive = isLive && voiceStatus !== "idle";
+  const isTextMode = uiState === "text-mode" && !voiceActive;
+  const headerSpeaking = voiceStatus === "speaking" || (!isLive && uiState === "speaking");
 
-  const handleAllowMic = async () => {
+  const handleAllowMic = () => {
     setShowMicModal(false);
-    await startVoiceTurn();
+    void startConversation();
   };
 
   const handleSendText = async () => {
@@ -85,22 +88,24 @@ export function ReservationPanel({
     await sendText(text);
   };
 
-  const messages: ChatMessage[] =
-    isLive && liveMessages.length > 0
-      ? liveMessages
-      : uiState === "welcome" || uiState === "listening"
-        ? [WELCOME_MESSAGE]
-        : uiState === "speaking" || uiState === "slot-offer"
-          ? uiState === "slot-offer"
-            ? SLOT_OFFER_MESSAGES
-            : SPEAKING_MESSAGES
-          : uiState === "error"
-            ? ERROR_MESSAGES
-            : uiState === "text-mode"
-              ? TEXT_MODE_MESSAGES
-              : uiState === "confirmation"
-                ? SPEAKING_MESSAGES
-                : [WELCOME_MESSAGE];
+  const demoMessages: ChatMessage[] =
+    uiState === "welcome" || uiState === "listening"
+      ? [WELCOME_MESSAGE]
+      : uiState === "slot-offer"
+        ? SLOT_OFFER_MESSAGES
+        : uiState === "error"
+          ? ERROR_MESSAGES
+          : uiState === "text-mode"
+            ? TEXT_MODE_MESSAGES
+            : SPEAKING_MESSAGES;
+
+  const messages: ChatMessage[] = isLive && liveMessages.length > 0 ? liveMessages : demoMessages;
+
+  // Live mode is content-driven: offers/confirmation render whenever they exist, so tappable slot
+  // cards stay available even mid-voice-conversation. Demo mode keeps the uiState-driven fixtures.
+  const showWelcomeBadge = isLive ? liveMessages.length === 0 : uiState === "welcome";
+  const showOffers = isLive ? slotOffers.length > 0 && !confirmation : uiState === "slot-offer";
+  const showConfirmation = isLive ? confirmation !== null : uiState === "confirmation";
 
   return (
     <div
@@ -113,11 +118,11 @@ export function ReservationPanel({
           Zayeka
         </span>
         <div className="flex items-center gap-2">
-          {isSpeaking && <SpeakingDots />}
+          {headerSpeaking && <SpeakingDots />}
           <button
             type="button"
             onClick={() => {
-              cancelVoiceTurn();
+              stopConversation();
               onMinimize();
             }}
             className="flex h-11 w-11 items-center justify-center rounded-sm text-mist-white/80 transition-colors hover:bg-pure-linen/10 hover:text-mist-white"
@@ -128,7 +133,7 @@ export function ReservationPanel({
           <button
             type="button"
             onClick={() => {
-              cancelVoiceTurn();
+              stopConversation();
               onClose();
             }}
             className="flex h-11 w-11 items-center justify-center rounded-sm text-mist-white/80 transition-colors hover:bg-pure-linen/10 hover:text-mist-white"
@@ -139,12 +144,12 @@ export function ReservationPanel({
         </div>
       </header>
 
-      {uiState === "error" && (
+      {uiState === "error" && !voiceActive && (
         <ErrorBanner
           message={isLive ? (errorMessage ?? undefined) : undefined}
           onRetry={() => {
             clearError();
-            setShowMicModal(true);
+            void startConversation();
           }}
           onTypeInstead={() => {
             clearError();
@@ -154,43 +159,75 @@ export function ReservationPanel({
       )}
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        {uiState === "listening" ? (
+        {!isLive && uiState === "listening" ? (
           <div className="flex flex-1 flex-col">
             <ChatTranscript messages={messages} />
-            <VoiceListening onStop={isLive && isRecording ? stopVoiceTurnAndSend : undefined} />
+            <VoiceListening />
           </div>
         ) : (
-          <ChatTranscript messages={messages}>
-            {uiState === "welcome" && (
-              <div className="flex justify-center pt-2">
-                <PrivacyBadge />
-              </div>
+          <>
+            <ChatTranscript messages={messages}>
+              {showWelcomeBadge && (
+                <div className="flex justify-center pt-2">
+                  <PrivacyBadge />
+                </div>
+              )}
+              {showOffers && (
+                <>
+                  {!isLive && <OccasionChips />}
+                  <SlotOfferCards
+                    slots={isLive ? slotOffers : SAMPLE_SLOTS}
+                    onSelect={isLive && !voiceActive ? confirmSlot : undefined}
+                  />
+                </>
+              )}
+              {showConfirmation &&
+                (isLive && confirmation ? (
+                  <ConfirmationCard
+                    code={confirmation.code}
+                    occasion={confirmation.occasionLabel}
+                    dateTime={confirmation.dateTimeLabel}
+                  />
+                ) : (
+                  <ConfirmationCard />
+                ))}
+            </ChatTranscript>
+            {voiceActive && (
+              <VoiceListening
+                status={voiceStatus as "listening" | "thinking" | "speaking"}
+                level={micLevel}
+                onTapCircle={voiceStatus === "listening" ? sendNow : voiceStatus === "speaking" ? skipSpeech : undefined}
+              />
             )}
-            {uiState === "slot-offer" && (
-              <>
-                <OccasionChips />
-                <SlotOfferCards
-                  slots={isLive ? slotOffers : SAMPLE_SLOTS}
-                  onSelect={isLive ? confirmSlot : undefined}
-                />
-              </>
-            )}
-            {uiState === "confirmation" &&
-              (isLive && confirmation ? (
-                <ConfirmationCard
-                  code={confirmation.code}
-                  occasion={confirmation.occasionLabel}
-                  dateTime={confirmation.dateTimeLabel}
-                />
-              ) : (
-                <ConfirmationCard />
-              ))}
-          </ChatTranscript>
+          </>
         )}
       </div>
 
-      <footer className="relative shrink-0 border-t border-sand-line bg-pure-linen px-5 pb-5 pt-4 md:h-[72px] md:px-6 md:py-0">
-        {isTextMode ? (
+      <footer className="relative shrink-0 border-t border-sand-line bg-pure-linen px-5 pb-5 pt-4 md:min-h-[72px] md:px-6 md:py-4">
+        {voiceActive ? (
+          <div className="flex min-h-11 items-center justify-between">
+            <button
+              type="button"
+              onClick={() => {
+                stopConversation();
+                setUiState("text-mode");
+              }}
+              className="min-h-11 font-body text-sm text-warm-gray transition-colors hover:text-teal-smoke"
+            >
+              Type instead
+            </button>
+            <button
+              type="button"
+              onClick={stopConversation}
+              className="min-h-11 rounded-pill border border-muted-rose/40 px-5 py-2 font-body text-sm font-medium text-muted-rose transition-colors hover:bg-rose-light"
+            >
+              End conversation
+            </button>
+            <div className="hidden sm:block">
+              <PrivacyBadge />
+            </div>
+          </div>
+        ) : isTextMode ? (
           <div className="flex items-end gap-2">
             <textarea
               rows={1}
@@ -219,9 +256,18 @@ export function ReservationPanel({
             >
               <SendIcon />
             </button>
+            <button
+              type="button"
+              onClick={() => setShowMicModal(true)}
+              disabled={isLive && isLoading}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-sand-line text-teal-smoke hover:bg-parchment disabled:cursor-not-allowed disabled:opacity-50"
+              aria-label="Switch to voice"
+            >
+              <MicIcon className="h-5 w-5" />
+            </button>
           </div>
         ) : (
-          <div className="relative flex min-h-[72px] items-center justify-between md:min-h-[72px]">
+          <div className="relative flex min-h-[72px] items-center justify-between md:min-h-[64px]">
             <button
               type="button"
               onClick={() => setUiState("text-mode")}
@@ -235,7 +281,7 @@ export function ReservationPanel({
               onClick={() => setShowMicModal(true)}
               disabled={isLive && isLoading}
               className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-saffron-gold text-pure-linen shadow-[var(--shadow-card)] transition-transform hover:bg-saffron-deep active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 md:h-14 md:w-14"
-              aria-label="Start voice input"
+              aria-label="Start voice conversation"
             >
               <MicIcon className="h-7 w-7" />
             </button>

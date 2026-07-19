@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { ChatBubble } from "./ChatBubble";
 import type { ChatMessage } from "./types";
 
@@ -7,8 +10,17 @@ type ChatTranscriptProps = {
 };
 
 export function ChatTranscript({ messages, children }: ChatTranscriptProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Keep the newest message visible as the conversation grows.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages.length, children]);
+
   return (
     <div
+      ref={containerRef}
       className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 py-5 md:px-6 md:py-6"
       role="log"
       aria-live="polite"
