@@ -108,6 +108,11 @@ limitation, now demonstrated in production. The Supabase/Redis store swap is REQ
 Vercel production URL can serve real conversations. (Single-process deploys — local, Railway,
 Render — are unaffected.)
 
+**RESOLVED (same day):** Upstash Redis (Vercel Marketplace) now backs sessions/reservations/booked
+slots. Re-ran the failing scenario on https://zayeka.vercel.app — a 2-turn conversation held its
+session across serverless invocations (turnCount advanced correctly). Locally, a booked session
+survived a full server kill+restart. See commit 500592a.
+
 ### Outstanding manual browser checks (M1–M3)
 Mic capture/format, audio playback, session resume, mic-denied UX — need a human with a browser
 at http://localhost:3000 (or a single-process deploy).
