@@ -15,6 +15,7 @@ import { logEvent } from "./logger";
 import { mockInventoryService } from "./mockInventoryService";
 import { formatRestaurantFaqForPrompt } from "./restaurantConfig";
 import { rescheduleReservation } from "./rescheduleReservation";
+import { reservationStore } from "./reservationStore";
 import { sessionStore } from "./sessionStore";
 import { OCCASION_TYPES, type OccasionType, type SessionState } from "./types";
 
@@ -154,7 +155,8 @@ function buildSystemInstruction(): string {
     `If confirm_booking returns ok:false with reason "slot_taken", apologize that the slot was just taken by another guest, never state a reservation code, and immediately call offer_slots again for the same date/occasion to find a fresh alternative — don't just ask the guest to retry blindly.`,
     `If confirm_booking returns ok:false with an error message (Calendar unavailable), apologize using that message, never invent or state a reservation code, and offer to try again shortly or suggest the guest contact the restaurant directly.`,
     `For cancel_reservation or reschedule_reservation, ask for the guest's TABLE-XXX code first if they haven't given one yet.`,
-    `For reschedule_reservation, if the result is unavailable, read the returned alternate times to the guest and ask them to pick one, then call reschedule_reservation again with their choice.`,
+    `For reschedule_reservation, if the result is unavailable, read the returned alternate times to the guest and ask them to pick one, then call reschedule_reservation again with their choice. If the returned offers list is EMPTY, there is nothing available near that time — say so and ask for a different day or time; NEVER invent or guess available times that the tool did not return.`,
+    `When the guest says "same day" or similar about a reschedule, they mean the day their reservation is currently on — the reschedule result includes currentReservation with that date; if you don't know it yet, ask rather than assuming today.`,
     `If the guest switches to a different request mid-conversation (e.g. from booking to cancelling), acknowledge the switch in one short sentence, call classify_intent with the new intent, and help with the new request — the session continues, nothing is lost.`,
     `For general questions about hours, location, or parking (general_inquiry), answer directly using this information — do not call a tool for it: ${formatRestaurantFaqForPrompt()} If the guest asks to book on a day the hours say is "Closed", tell them the restaurant is closed that day and suggest the nearest day that is open.`,
     `If the guest asks for medical, nutritional, or allergy/food-safety advice, politely refuse and direct them to speak with staff on arrival — you are not able to give that advice, but you can still help them book.`,
@@ -359,9 +361,22 @@ async function executeToolCall(sessionId: string, call: FunctionCall): Promise<R
 
       if (!result.ok) {
         if (result.reason === "unavailable") {
+          // Include the reservation's CURRENT date/time so the model can ground phrases like
+          // "same day" — without this it has no way to know when the reservation actually is
+          // (live testing showed it guessing "today" and even inventing alternate times). The
+          // `hint` is deliberately imperative: data alone wasn't enough for the model to retry
+          // with the corrected date.
+          const existing = reservationStore.get(code.trim().toUpperCase());
+          const wrongDayLikely = existing && existing.date !== newDate && result.offers.length === 0;
           return {
             ok: false,
             reason: "unavailable",
+            currentReservation: existing
+              ? { date: existing.date, time: existing.time, dateLabel: formatDateLabel(existing.date) }
+              : undefined,
+            hint: wrongDayLikely
+              ? `Nothing is bookable on ${newDate}. The reservation is currently on ${existing.date} (${formatDateLabel(existing.date)}) at ${existing.time}. If the guest meant that day, call reschedule_reservation again with newDate="${existing.date}". Do not tell the guest ${formatDateLabel(existing.date)} is unavailable — you have not checked it yet.`
+              : undefined,
             offers: result.offers.map((offer) => ({
               ...offer,
               dateLabel: formatDateLabel(offer.date),
