@@ -169,6 +169,49 @@ still per-instance in-memory (low risk — codes are generated fresh per attempt
 cross-instance lock on confirm (two simultaneous confirms of the same slot on different instances
 could race — acceptable at pilot scale, fix with SET NX before real volume).
 
+POST-PLAN ADDENDUM (2026-07-19): hands-free voice UX overhaul COMPLETE. Replaced manual
+tap-to-start/tap-to-stop with automatic VAD-based turn-taking (apps/web/lib/hooks/
+useVoiceConversation.ts — RMS-threshold calibration, silence-end detection, no-speech timeout);
+TTS synthesis split out of /api/session/:id/audio into a separate /api/session/:id/tts route so
+text renders immediately and speech fetches in parallel; Gemini thinkingBudget:0 + shorter-reply
+prompting for latency; live waveform UI + autoscrolling transcript; content-driven (not
+uiState-driven) rendering so slot cards/confirmation persist through a live voice conversation.
+
+POST-PLAN ADDENDUM (2026-07-20): realism + rebooking + voice-sync pass COMPLETE.
+  - Menu: packages/agent-core/data/restaurant.json gained menuHighlights (smallPlates/mains/
+    breads/desserts/note); restaurantConfig.ts's formatRestaurantFaqForPrompt() includes it in the
+    system prompt with guidance to mention only 2-3 highlights aloud, not read the whole list; new
+    apps/web/components/marketing/MenuSection.tsx added to the homepage between ValueProps and
+    OccasionsSection (ValueProps's id moved from "menu" to "experience" to free up the #menu anchor
+    for the new section; nav/footer/hero #menu links all repointed correctly).
+  - Realistic address: restaurant.json + every marketing surface (Hero, HoursLocation, SiteFooter,
+    layout.tsx metadata) moved from Mumbai/Marine Drive to Delhi (12 Lodhi Road, near Lodhi
+    Gardens/Khan Market) — grepped for stale "Mumbai"/"Marine Drive" post-change, none found.
+  - Fresh-booking-after-confirmation bug FIXED: dialogManager.ts's classify_intent tool now detects
+    a new book_new/check_availability intent arriving while session.slots.code is already set, and
+    clears occasion/date/time/code (the reservation itself is untouched — only the in-session slot
+    state resets) so a second booking in the same chat session isn't blocked by the earlier
+    confirmation. New unit test added (packages/agent-core/test/dialogManager.test.ts) covering
+    confirm -> rebook -> new code. Client-side "Book another table" button added to
+    ConfirmationCard (wired via useReservationSession's new resetSession()) for a full local reset
+    when not mid-voice-call.
+  - Voice latency/sync: useVoiceConversation.ts now splits the agent's reply into sentence-sized
+    chunks (splitIntoSpeakableChunks), fires TTS synthesis for every chunk in PARALLEL, then plays
+    them back strictly in order — speech starts as soon as the first sentence's audio is ready
+    instead of waiting on the full reply's synthesis.
+  - Verified: 34 agent-core + 4 ai-clients + 18 mcp-integrations tests passing (incl. the new
+    rebooking test); `npm run build` clean; committed (6a79efe) and pushed to qualido21/zayeka main
+    (auto-deployed to Vercel production). Live curl verification against production
+    (https://zayeka.vercel.app): menu content and Delhi address both render on the homepage; a
+    live Gemini conversation asked about the menu and got a 2-3-highlight spoken-style answer from
+    restaurant.json; a live confirm -> rebook -> confirm sequence produced TWO DISTINCT codes
+    (TABLE-UWQ then TABLE-MJM) with no blocking, proving the fresh-booking fix works end-to-end in
+    production, not just in unit tests.
+  - Not independently re-measured: actual wall-clock latency improvement from chunked TTS (no
+    before/after timing comparison was captured) and true text/audio "sync" beyond a reduced gap
+    (there's no word-level or sentence-highlight sync between displayed text and audio playback —
+    only a shorter delay before speech starts). Revisit if the user reports it's still not enough.
+
 Next sprint should start with: N/A — plan complete. Next session should work from the pre-pilot
 checklist above, not a sprint section.
 ```
