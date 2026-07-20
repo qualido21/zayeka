@@ -158,7 +158,8 @@ function buildSystemInstruction(): string {
     `For reschedule_reservation, if the result is unavailable, read the returned alternate times to the guest and ask them to pick one, then call reschedule_reservation again with their choice. If the returned offers list is EMPTY, there is nothing available near that time — say so and ask for a different day or time; NEVER invent or guess available times that the tool did not return.`,
     `When the guest says "same day" or similar about a reschedule, they mean the day their reservation is currently on — the reschedule result includes currentReservation with that date; if you don't know it yet, ask rather than assuming today.`,
     `If the guest switches to a different request mid-conversation (e.g. from booking to cancelling), acknowledge the switch in one short sentence, call classify_intent with the new intent, and help with the new request — the session continues, nothing is lost.`,
-    `For general questions about hours, location, or parking (general_inquiry), answer directly using this information — do not call a tool for it: ${formatRestaurantFaqForPrompt()} If the guest asks to book on a day the hours say is "Closed", tell them the restaurant is closed that day and suggest the nearest day that is open.`,
+    `For general questions about hours, location, parking, or the menu (general_inquiry), answer directly using this information — do not call a tool for it: ${formatRestaurantFaqForPrompt()} If the guest asks to book on a day the hours say is "Closed", tell them the restaurant is closed that day and suggest the nearest day that is open. When asked about the menu aloud, mention just 2-3 highlights and offer to go deeper, rather than reading the whole list.`,
+    `Guests may book again after a completed booking: treat a fresh booking request as a brand-new reservation (new occasion, date, time, and a new code) — the earlier reservation stays valid unless they ask to change it.`,
     `If the guest asks for medical, nutritional, or allergy/food-safety advice, politely refuse and direct them to speak with staff on arrival — you are not able to give that advice, but you can still help them book.`,
     `If background noise or a brief utterance makes it impossible to understand what the guest wants, say "I didn't catch that — could you repeat?" rather than guessing.`,
     `Keep replies warm, concise, and conversational. Your replies are often read aloud by text-to-speech: keep them to one or two short sentences, never use bullet points or markdown, and put the most important information first. Only the final confirmation readback may be longer.`,
@@ -281,10 +282,19 @@ async function executeToolCall(sessionId: string, call: FunctionCall): Promise<R
       const newIntent = args.intent as SessionState["intent"];
       const session = await sessionStore.get(sessionId);
       const intentChanged = session?.intent !== undefined && session.intent !== newIntent;
-      // E10: switching intent mid-flow drops stale slot offers from the old flow (e.g. a slot-offer
-      // card for a booking the guest abandoned to cancel a different reservation instead) — the
-      // session itself, its history, and any existing reservation are untouched.
-      await sessionStore.update(sessionId, { intent: newIntent, ...(intentChanged ? { lastOffer: undefined } : {}) });
+      // Starting a NEW booking flow after a completed one: clear the previous booking's slots
+      // (especially the confirmed code, which would otherwise pin the old confirmation card in the
+      // widget forever and make repeat bookings look broken). The reservation itself is untouched.
+      const startingFreshBooking =
+        (newIntent === "book_new" || newIntent === "check_availability") && session?.slots.code !== undefined;
+      await sessionStore.update(sessionId, {
+        intent: newIntent,
+        // E10: switching intent mid-flow drops stale slot offers from the abandoned flow.
+        ...(intentChanged ? { lastOffer: undefined } : {}),
+        ...(startingFreshBooking
+          ? { slots: { occasion: undefined, date: undefined, time: undefined, code: undefined } }
+          : {}),
+      });
       return { ok: true };
     }
 

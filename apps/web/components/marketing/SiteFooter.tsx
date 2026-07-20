@@ -45,9 +45,9 @@ export function SiteFooter() {
               Location
             </h3>
             <address className="mt-4 not-italic font-body text-sm leading-relaxed text-soft-white">
-              14 Marine Drive, Nariman Point
+              12 Lodhi Road, Near Lodhi Gardens
               <br />
-              Mumbai 400021
+              New Delhi 110003
             </address>
           </div>
 

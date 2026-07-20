@@ -22,7 +22,7 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Zayeka | Contemporary Indian Fine Dining in Mumbai",
+  title: "Zayeka | Contemporary Indian Fine Dining in New Delhi",
   description:
     "Reserve by voice in 60 seconds. Privacy-first table bookings — no phone or email required.",
 };

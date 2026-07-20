@@ -43,18 +43,18 @@ export function HoursLocation() {
 
           <address className="mt-8 not-italic">
             <p className="font-body text-base font-medium text-charcoal-ink">
-              14 Marine Drive, Nariman Point
+              12 Lodhi Road, Near Lodhi Gardens
             </p>
             <p className="mt-1 font-body text-base text-warm-gray">
-              Mumbai, Maharashtra 400021
+              New Delhi 110003
             </p>
             <p className="mt-1 font-body text-sm text-warm-gray">
-              Landmark: opposite the Nariman Point promenade
+              Landmark: opposite the east gate of Lodhi Gardens, near Khan Market
             </p>
           </address>
 
           <Link
-            href="https://maps.google.com/?q=Zayeka+Marine+Drive+Mumbai"
+            href="https://maps.google.com/?q=Zayeka+Lodhi+Road+New+Delhi"
             target="_blank"
             rel="noopener noreferrer"
             className="mt-4 inline-block font-body text-sm font-medium text-teal-smoke transition-colors hover:text-teal-mist"

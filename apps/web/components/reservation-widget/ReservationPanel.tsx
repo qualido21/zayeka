@@ -68,6 +68,7 @@ export function ReservationPanel({
     skipSpeech,
     sendNow,
     clearError,
+    resetSession,
   } = useWidget();
 
   const [textInput, setTextInput] = useState("");
@@ -187,6 +188,7 @@ export function ReservationPanel({
                     code={confirmation.code}
                     occasion={confirmation.occasionLabel}
                     dateTime={confirmation.dateTimeLabel}
+                    onBookAnother={voiceActive ? undefined : resetSession}
                   />
                 ) : (
                   <ConfirmationCard />

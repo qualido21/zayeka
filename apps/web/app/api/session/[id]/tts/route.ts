@@ -22,10 +22,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (typeof text !== "string" || text.trim().length === 0) {
     return NextResponse.json({ error: "text (non-empty string) is required" }, { status: 400 });
   }
-  // Guardrail: only synthesize what the agent actually said in this session, so this endpoint
-  // can't be abused as a free-form TTS service.
-  if (text !== session.lastAgentMessage) {
-    return NextResponse.json({ error: "text must be the session's latest agent reply" }, { status: 403 });
+  // Guardrail: only synthesize what the agent actually said in this session (the client streams
+  // speech sentence-by-sentence, so any substring of the latest reply is legitimate) — this
+  // endpoint must not be usable as a free-form TTS service.
+  if (!session.lastAgentMessage?.includes(text.trim())) {
+    return NextResponse.json({ error: "text must come from the session's latest agent reply" }, { status: 403 });
   }
 
   const start = Date.now();

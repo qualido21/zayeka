@@ -285,6 +285,23 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
 
   const clearError = useCallback(() => setErrorMessage(null), []);
 
+  /** "Book another table": drops the local session entirely and starts fresh on next interaction.
+   *  The confirmed reservation itself lives on server-side (and on the guest's screenshot). */
+  const resetSession = useCallback(() => {
+    voice.stopConversation();
+    sessionStorage.removeItem(STORAGE_KEY);
+    setSessionId(null);
+    setMessages([]);
+    setSlotOffers([]);
+    rawOffersRef.current = [];
+    offersCountRef.current = 0;
+    confirmationRef.current = null;
+    setConfirmation(null);
+    setErrorMessage(null);
+    setUiState("welcome");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voice.stopConversation, setUiState]);
+
   return {
     messages,
     slotOffers,
@@ -301,5 +318,6 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
     skipSpeech: voice.skipSpeech,
     sendNow: voice.sendNow,
     clearError,
+    resetSession,
   };
 }

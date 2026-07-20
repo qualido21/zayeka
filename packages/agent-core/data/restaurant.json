@@ -9,10 +9,32 @@
     "sunday": "12:30 PM – 3:00 PM, 6:00 PM – 10:30 PM"
   },
   "location": {
-    "address": "14 Marine Drive, Nariman Point, Mumbai 400021",
-    "landmark": "Opposite the Nariman Point promenade, next to Hotel Ambassador",
-    "googleMapsQuery": "Zayeka, Marine Drive, Mumbai"
+    "address": "12 Lodhi Road, Near Lodhi Gardens, New Delhi 110003",
+    "landmark": "Opposite the east gate of Lodhi Gardens, a short walk from Khan Market",
+    "googleMapsQuery": "Zayeka, Lodhi Road, New Delhi"
   },
-  "parking": "Complimentary valet parking is available at the main entrance from 6 PM onward. Self-parking is available in the Nariman Point public lot two minutes' walk away.",
-  "contactNote": "For anything the voice/text assistant can't help with, our staff are reachable directly at the restaurant during opening hours."
+  "parking": "Complimentary valet parking is available at the main entrance from 6 PM onward. Paid public parking is also available at Khan Market, five minutes' walk away.",
+  "contactNote": "For anything the voice/text assistant can't help with, our staff are reachable directly at the restaurant during opening hours.",
+  "menuHighlights": {
+    "smallPlates": [
+      "Galouti kebab on saffron sheermal (₹745)",
+      "Tandoori broccoli, almond cream (₹545)",
+      "Amritsari fish, kokum tartare (₹695)",
+      "Dahi ke kebab, apricot chutney (₹495)"
+    ],
+    "mains": [
+      "Butter chicken, 18-hour tomato makhani (₹895)",
+      "Dal Zayeka — black urad simmered 48 hours (₹645)",
+      "Laal maas, Mathania chillies (₹1,095)",
+      "Malai kofta, saffron korma (₹745)",
+      "Subz biryani, burani raita (₹795)"
+    ],
+    "breads": ["Truffle-butter kulcha (₹295)", "Tandoori sourdough naan (₹195)"],
+    "desserts": [
+      "Daulat ki chaat, rose and pistachio (₹495)",
+      "Gulab jamun cheesecake (₹545)",
+      "Kesar pista kulfi falooda (₹445)"
+    ],
+    "note": "A five-course tasting menu is available at ₹2,950 per guest (vegetarian ₹2,650). The full menu is on the website; dishes change seasonally."
+  }
 }

@@ -136,6 +136,25 @@ describe("DialogManager", () => {
     expect(reply3.reply).toMatch(/IST/);
     // Nothing left to tap once a booking is confirmed.
     expect(reply3.state.lastOffer).toBeUndefined();
+
+    // A guest asking for another table in the SAME session must get a brand-new booking, not be
+    // blocked by (or accidentally merged into) the confirmation that already happened.
+    const turn4 = stubModel([
+      () => ({
+        functionCalls: [
+          { name: "classify_intent", args: { intent: "book_new" } },
+          { name: "set_slots", args: { occasion: "bar_lounge", date: "2026-06-02", time: "21:00" } },
+        ],
+      }),
+      () => ({ text: "Got it — bar lounge on June 2nd at 9:00 PM IST. Shall I lock that in?" }),
+    ]);
+    const reply4 = await handleMessage(session.sessionId, "Actually I'd like to book another table.", {
+      generateContent: turn4,
+    });
+
+    // The stale code from the first booking must be cleared so the new flow can run to completion.
+    expect(reply4.state.slots.code).toBeUndefined();
+    expect(reply4.state.slots.occasion).toBe("bar_lounge");
   });
 
   it("check_availability queries slots but never confirms a booking", async () => {

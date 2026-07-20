@@ -27,7 +27,7 @@ export function Hero() {
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 pb-16 pt-32 lg:px-8 lg:pb-24 lg:pt-40">
         <div className="max-w-2xl">
           <p className="mb-4 font-body text-xs font-semibold uppercase tracking-[0.06em] text-mist-white/80 sm:text-sm">
-            Contemporary Indian fine dining in Mumbai
+            Contemporary Indian fine dining in New Delhi
           </p>
           <h1 className="font-display text-[36px] font-semibold leading-[1.1] tracking-[-0.02em] text-mist-white sm:text-[44px] lg:text-[56px]">
             <span className="lg:hidden">Reserve in 60 seconds</span>

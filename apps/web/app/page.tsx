@@ -1,5 +1,6 @@
 import { Hero } from "@/components/marketing/Hero";
 import { HoursLocation } from "@/components/marketing/HoursLocation";
+import { MenuSection } from "@/components/marketing/MenuSection";
 import { OccasionsSection } from "@/components/marketing/OccasionsSection";
 import { ReserveSection } from "@/components/marketing/ReserveSection";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
@@ -13,6 +14,7 @@ export default function Home() {
       <main>
         <Hero />
         <ValueProps />
+        <MenuSection />
         <OccasionsSection />
         <HoursLocation />
         <ReserveSection />

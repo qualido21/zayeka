@@ -26,7 +26,7 @@ const valueProps = [
 export function ValueProps() {
   return (
     <section
-      id="menu"
+      id="experience"
       className="bg-warm-ivory px-6 py-16 lg:px-8 lg:py-24"
     >
       <div className="mx-auto max-w-[1200px]">

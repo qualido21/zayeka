@@ -136,6 +136,23 @@ function base64ToArrayBuffer(base64: string): ArrayBuffer {
   return bytes.buffer;
 }
 
+/** Splits a reply into speakable chunks (sentences, tiny ones merged forward) so synthesis can be
+ *  parallelized and playback can begin after the FIRST sentence instead of the whole reply. */
+function splitIntoSpeakableChunks(text: string): string[] {
+  const sentences = text.split(/(?<=[.!?])\s+/).filter((s) => s.trim().length > 0);
+  const chunks: string[] = [];
+  let current = "";
+  for (const sentence of sentences) {
+    current = current ? `${current} ${sentence}` : sentence;
+    if (current.length >= 40) {
+      chunks.push(current);
+      current = "";
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks.length > 0 ? chunks : [text];
+}
+
 export interface UseVoiceConversationOptions {
   /** Runs one full backend turn for a recorded clip; returns the reply text + response payload. */
   runTurn: (blob: Blob) => Promise<VoiceTurnResult>;
@@ -248,10 +265,15 @@ export function useVoiceConversation(options: UseVoiceConversationOptions) {
         if (!activeRef.current) break;
 
         // Speech is fetched AFTER the text is already on screen (runTurn appended the bubbles).
-        const speech = await optionsRef.current.fetchSpeech(turn.reply).catch(() => null);
-        if (!activeRef.current) break;
-
-        if (speech) {
+        // Sentence-chunked: every sentence synthesizes in PARALLEL, playback runs in order, and
+        // the agent starts talking as soon as the first sentence is ready.
+        const chunks = splitIntoSpeakableChunks(turn.reply);
+        const speechPromises = chunks.map((chunk) => optionsRef.current.fetchSpeech(chunk).catch(() => null));
+        let skipped = false;
+        for (const speechPromise of speechPromises) {
+          const speech = await speechPromise;
+          if (!activeRef.current || skipped) break;
+          if (!speech) continue;
           setStatus("speaking");
           try {
             const buffer = await audioContext.decodeAudioData(base64ToArrayBuffer(speech));
@@ -261,10 +283,16 @@ export function useVoiceConversation(options: UseVoiceConversationOptions) {
               source.buffer = buffer;
               source.connect(audioContext.destination);
               source.onended = () => resolve();
+              // Tap-to-skip stops the current source; treat it as skipping the whole reply.
+              const originalStop = source.stop.bind(source);
+              source.stop = (...stopArgs: Parameters<AudioBufferSourceNode["stop"]>) => {
+                skipped = true;
+                originalStop(...stopArgs);
+              };
               source.start();
             });
           } catch {
-            /* undecodable audio — text is already visible, keep going */
+            /* undecodable chunk — text is already visible, keep going */
           }
           playbackSourceRef.current = null;
         }
