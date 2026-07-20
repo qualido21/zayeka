@@ -158,6 +158,10 @@ export interface UseVoiceConversationOptions {
   runTurn: (blob: Blob) => Promise<VoiceTurnResult>;
   /** Fetches synthesized speech for a reply (base64), or null to skip playback. */
   fetchSpeech: (text: string) => Promise<string | null>;
+  /** Called once per sentence chunk right as its audio starts playing (or immediately, as a
+   *  fallback, if that chunk's speech failed to synthesize/decode) — drives on-screen text that
+   *  reveals in step with what's being spoken instead of dumping the whole reply up front. */
+  onReplyChunk: (chunk: string, isFirst: boolean) => void;
   onNoSpeech: () => void;
   onError: (message: string) => void;
   /** Return false to end the conversation loop after a turn (e.g. session turn cap reached). */
@@ -264,26 +268,38 @@ export function useVoiceConversation(options: UseVoiceConversationOptions) {
         }
         if (!activeRef.current) break;
 
-        // Speech is fetched AFTER the text is already on screen (runTurn appended the bubbles).
         // Sentence-chunked: every sentence synthesizes in PARALLEL, playback runs in order, and
-        // the agent starts talking as soon as the first sentence is ready.
+        // each chunk's TEXT is revealed right as its audio starts — so the transcript rolls out in
+        // step with the voice instead of appearing all at once before speech begins.
         const chunks = splitIntoSpeakableChunks(turn.reply);
         const speechPromises = chunks.map((chunk) => optionsRef.current.fetchSpeech(chunk).catch(() => null));
         let skipped = false;
-        for (const speechPromise of speechPromises) {
-          const speech = await speechPromise;
-          if (!activeRef.current || skipped) break;
-          if (!speech) continue;
+        for (let i = 0; i < chunks.length; i++) {
+          if (!activeRef.current) break;
+          const speech = await speechPromises[i];
+          if (!activeRef.current) break;
+
+          // Skipped, or this chunk's TTS failed: reveal the text immediately with no audio, so
+          // nothing is silently dropped from the transcript.
+          if (skipped || !speech) {
+            optionsRef.current.onReplyChunk(chunks[i], i === 0);
+            continue;
+          }
+
           setStatus("speaking");
+          let revealed = false;
           try {
             const buffer = await audioContext.decodeAudioData(base64ToArrayBuffer(speech));
+            optionsRef.current.onReplyChunk(chunks[i], i === 0);
+            revealed = true;
             await new Promise<void>((resolve) => {
               const source = audioContext.createBufferSource();
               playbackSourceRef.current = source;
               source.buffer = buffer;
               source.connect(audioContext.destination);
               source.onended = () => resolve();
-              // Tap-to-skip stops the current source; treat it as skipping the whole reply.
+              // Tap-to-skip stops the current source; treat it as skipping the rest of the reply
+              // (remaining chunks still reveal their text below, just without audio).
               const originalStop = source.stop.bind(source);
               source.stop = (...stopArgs: Parameters<AudioBufferSourceNode["stop"]>) => {
                 skipped = true;
@@ -292,7 +308,7 @@ export function useVoiceConversation(options: UseVoiceConversationOptions) {
               source.start();
             });
           } catch {
-            /* undecodable chunk — text is already visible, keep going */
+            if (!revealed) optionsRef.current.onReplyChunk(chunks[i], i === 0);
           }
           playbackSourceRef.current = null;
         }

@@ -59,6 +59,7 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [slotOffers, setSlotOffers] = useState<WidgetSlotOffer[]>([]);
   const [confirmation, setConfirmation] = useState<ConfirmationData | null>(null);
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -67,6 +68,7 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
   const restoredRef = useRef(false);
   const confirmationRef = useRef<ConfirmationData | null>(null);
   const offersCountRef = useRef(0);
+  const activeAgentMessageIdRef = useRef<string | null>(null);
 
   // Restore a resumable session (created within the last 30 min) from sessionStorage on mount.
   useEffect(() => {
@@ -149,6 +151,8 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
               ? `${formatSlotDate(state.slots.date)} · ${formatSlotTime(state.slots.time)} IST`
               : "",
         };
+        // Pop the modal only for a BRAND NEW code — not on a resumed/already-seen confirmation.
+        if (confirmationRef.current?.code !== code) setShowConfirmationModal(true);
         confirmationRef.current = data;
         setConfirmation(data);
       } else {
@@ -216,17 +220,29 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error ?? "Something went wrong. Please try again.");
 
-      setMessages((prev) => [
-        ...prev,
-        { id: nextMessageId("user"), speaker: "user", text: data.transcript },
-        { id: nextMessageId("agent"), speaker: "agent", text: data.reply },
-      ]);
+      // The agent's reply bubble is NOT added here — it's revealed progressively, sentence by
+      // sentence, by onReplyChunk below as each chunk's speech starts (see useVoiceConversation).
+      activeAgentMessageIdRef.current = null;
+      setMessages((prev) => [...prev, { id: nextMessageId("user"), speaker: "user", text: data.transcript }]);
       // Update offers/confirmation content but keep the voice chrome (listening/speaking) on top.
       applyServerState(data, data.code, { setState: false });
       return { transcript: data.transcript, reply: data.reply, data };
     },
     [ensureSession, applyServerState]
   );
+
+  /** Reveals one sentence of the agent's reply, timed to when its audio starts playing — grows the
+   *  same bubble across a turn instead of one bubble per sentence. */
+  const onReplyChunk = useCallback((chunk: string, isFirst: boolean) => {
+    if (isFirst || !activeAgentMessageIdRef.current) {
+      const id = nextMessageId("agent");
+      activeAgentMessageIdRef.current = id;
+      setMessages((prev) => [...prev, { id, speaker: "agent", text: chunk }]);
+    } else {
+      const id = activeAgentMessageIdRef.current;
+      setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, text: `${m.text} ${chunk}` } : m)));
+    }
+  }, []);
 
   const fetchSpeech = useCallback(
     async (text: string): Promise<string | null> => {
@@ -246,6 +262,7 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
   const voice = useVoiceConversation({
     runTurn: runVoiceTurn,
     fetchSpeech,
+    onReplyChunk,
     onNoSpeech: () => {
       setMessages((prev) => [
         ...prev,
@@ -285,11 +302,15 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
 
   const clearError = useCallback(() => setErrorMessage(null), []);
 
-  /** "Book another table": drops the local session entirely and starts fresh on next interaction.
-   *  The confirmed reservation itself lives on server-side (and on the guest's screenshot). */
+  const dismissConfirmationModal = useCallback(() => setShowConfirmationModal(false), []);
+
+  /** "Book another table" / closing the widget with the ✕: drops the local session entirely and
+   *  starts fresh on next interaction. The confirmed reservation itself lives on the server (and on
+   *  the guest's screenshot) — this only clears what THIS chat session was tracking. */
   const resetSession = useCallback(() => {
     voice.stopConversation();
     sessionStorage.removeItem(STORAGE_KEY);
+    activeAgentMessageIdRef.current = null;
     setSessionId(null);
     setMessages([]);
     setSlotOffers([]);
@@ -297,6 +318,7 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
     offersCountRef.current = 0;
     confirmationRef.current = null;
     setConfirmation(null);
+    setShowConfirmationModal(false);
     setErrorMessage(null);
     setUiState("welcome");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -306,6 +328,7 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
     messages,
     slotOffers,
     confirmation,
+    showConfirmationModal,
     isLoading,
     errorMessage,
     voiceStatus: voice.status,
@@ -319,5 +342,6 @@ export function useReservationSession(setUiState: (state: WidgetUIState) => void
     sendNow: voice.sendNow,
     clearError,
     resetSession,
+    dismissConfirmationModal,
   };
 }

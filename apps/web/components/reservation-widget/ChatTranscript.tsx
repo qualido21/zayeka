@@ -12,11 +12,13 @@ type ChatTranscriptProps = {
 export function ChatTranscript({ messages, children }: ChatTranscriptProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Keep the newest message visible as the conversation grows.
+  // Keep the newest message visible as the conversation grows — depends on `messages` itself (not
+  // just its length) so an existing bubble growing sentence-by-sentence during voice playback also
+  // re-triggers the scroll.
   useEffect(() => {
     const el = containerRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages.length, children]);
+  }, [messages, children]);
 
   return (
     <div

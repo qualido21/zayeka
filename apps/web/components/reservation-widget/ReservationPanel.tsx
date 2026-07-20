@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CloseIcon, MicIcon, MinimizeIcon, SendIcon } from "../ui/icons";
 import { ChatTranscript } from "./ChatTranscript";
 import { ConfirmationCard } from "./ConfirmationCard";
+import { ConfirmationModal } from "./ConfirmationModal";
 import {
   ERROR_MESSAGES,
   SLOT_OFFER_MESSAGES,
@@ -57,6 +58,7 @@ export function ReservationPanel({
     messages: liveMessages,
     slotOffers,
     confirmation,
+    showConfirmationModal,
     isLoading,
     errorMessage,
     voiceStatus,
@@ -69,6 +71,7 @@ export function ReservationPanel({
     sendNow,
     clearError,
     resetSession,
+    dismissConfirmationModal,
   } = useWidget();
 
   const [textInput, setTextInput] = useState("");
@@ -134,7 +137,10 @@ export function ReservationPanel({
           <button
             type="button"
             onClick={() => {
-              stopConversation();
+              // Full close (✕), unlike minimize, starts a brand-new session — so reopening the
+              // widget always begins a fresh booking instead of resuming the last conversation.
+              if (isLive) resetSession();
+              else stopConversation();
               onClose();
             }}
             className="flex h-11 w-11 items-center justify-center rounded-sm text-mist-white/80 transition-colors hover:bg-pure-linen/10 hover:text-mist-white"
@@ -144,6 +150,19 @@ export function ReservationPanel({
           </button>
         </div>
       </header>
+
+      {isLive && showConfirmationModal && confirmation && (
+        <ConfirmationModal
+          code={confirmation.code}
+          occasion={confirmation.occasionLabel}
+          dateTime={confirmation.dateTimeLabel}
+          onClose={dismissConfirmationModal}
+          onBookAnother={() => {
+            dismissConfirmationModal();
+            resetSession();
+          }}
+        />
+      )}
 
       {uiState === "error" && !voiceActive && (
         <ErrorBanner
